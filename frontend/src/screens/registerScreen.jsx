@@ -25,7 +25,7 @@ function RegisterScreen() {
       />
 
       <div className="w-full max-w-xl mx-auto mt-5 rounded-xl bg-linear-to-r from-[#A99A71] via-[#EEE4B3] to-[#B7A77C] p-0.5">
-        <div className="rounded-[10px] bg-white px-10 pt-5 pb-8 shadow-md min-h-[530px]">
+        <div className="rounded-[10px] bg-white px-10 pt-5 pb-8 shadow-md min-h-132.5">
           <div className="w-full max-w-md mx-auto">
             <img
               src={logoHorizontal}

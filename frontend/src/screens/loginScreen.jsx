@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
-
+import { Link } from "react-router-dom";
 import logo from "../assets/Logo_utama_MaxSkills-removebg-preview 1.png";
 import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
 
@@ -76,13 +76,12 @@ function LoginScreen() {
               </div>
 
               <div className="text-right">
-                <button
-                  type="button"
-                  className="text-sm font-semibold cursor-pointer text-[#214F3C] hover:underline"
-                  onClick={() => {}}
+                <Link
+                  to="/forgot-password"
+                  className="inline-block text-sm font-semibold cursor-pointer text-[#214F3C] hover:underline"
                 >
                   Lupa Password?
-                </button>
+                </Link>
               </div>
 
               <button
@@ -94,12 +93,12 @@ function LoginScreen() {
 
               <p className="text-center">
                 Belum punya akun?{" "}
-                <a
-                  href="/register"
+                <Link
+                  to="/register"
                   className="text-[#214F3C] font-semibold hover:underline"
                 >
                   Daftar
-                </a>
+                </Link>
               </p>
 
               <hr className="w-full h-px border-t border-gray-300 my-4" />
