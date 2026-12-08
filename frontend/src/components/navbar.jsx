@@ -37,11 +37,11 @@ function NavBar() {
           </li>
         ))}
       </ul>
-      <div className="relative">
+      <div className="relative hover:cursor-pointer">
         <button
           type="button"
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-          className="flex items-center gap-1 px-3 py-2 text-[#214F3C] text-sm hover:bg-gray-50 rounded-md transition-colors duration-200"
+          className="hover:cursor-pointer flex items-center gap-1 px-3 py-2 text-[#214F3C] text-sm hover:bg-gray-50 rounded-md transition-colors duration-200"
         >
           <span>Mutiara</span>
           <ChevronDown
@@ -68,7 +68,7 @@ function NavBar() {
               onClick={() => {
                 setIsDropdownOpen(false); //add logout
               }}
-              className="w-full flex items-center gap-3 px-6 py-3 text-sm text-[#D60303] hover:bg-gray-50 transition-colors"
+              className="hover:cursor-pointer w-full flex items-center gap-3 px-6 py-3 text-sm text-[#D60303] hover:bg-gray-50 transition-colors"
             >
               <LogOut size={16} />
               <span>Keluar</span>
