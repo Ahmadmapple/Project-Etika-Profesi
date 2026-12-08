@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   UserRound,
   Mail,
-  GraduationCap,
   LockKeyhole,
   Eye,
   EyeOff,
@@ -39,7 +38,7 @@ function RegisterScreen() {
               Menuju Sukses.
             </h1>
 
-            <form className="mt-4 space-y-3">
+            <form className="mt-12 space-y-3">
               <div className="relative">
                 <UserRound
                   size={17}
@@ -75,27 +74,7 @@ function RegisterScreen() {
               </div>
 
               <div className="relative">
-                <GraduationCap
-                  size={17}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
-                />
-
-                <select
-                  id="education"
-                  name="education"
-                  defaultValue=""
-                  required
-                  className="w-full h-9 appearance-none rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] bg-white cursor-pointer"
-                >
-                  <option value="" disabled>
-                    Pendidikan (SMA, SMK, Umum)
-                  </option>
-                  <option value="SMA">SMA</option>
-                  <option value="SMK">SMK</option>
-                  <option value="Umum">Umum</option>
-                </select>
-
-                {/* Garis Pemisah dan Icon Dropdown */}
+      
                 <span className="absolute right-8 top-1/2 -translate-y-1/2 h-6 w-px bg-gray-300 pointer-events-none" />
 
                 <ChevronDown

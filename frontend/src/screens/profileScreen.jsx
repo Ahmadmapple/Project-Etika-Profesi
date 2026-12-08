@@ -82,7 +82,7 @@ function ProfileScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-white via-[#F3F5F4] to-[#D5DCDB] font-sans">
+    <div className="min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden font-sans">
       <NavBar />
 
       <main className="px-6 md:px-12 pt-10 pb-14">
