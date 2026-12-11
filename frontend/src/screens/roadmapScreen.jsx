@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
@@ -61,23 +61,22 @@ function RoadmapScreen() {
   const currentSkill = ROADMAP_BY_SKILL[skillId] || ROADMAP_BY_SKILL.excel;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [completedIds, setCompletedIds] = useState(() => {
+  const [completedSteps, setCompletedSteps] = useState(() => {
     const saved = loadQuizState();
-    return saved.completedSteps?.[skillId] || [];
+    return saved.completedSteps || {};
   });
-
-  useEffect(() => {
-    const saved = loadQuizState();
-    setCompletedIds(saved.completedSteps?.[skillId] || []);
-  }, [skillId]);
+  const completedIds = completedSteps[skillId] || [];
 
   const handleSelectStep = (idx, stepId, markDone = false) => {
     setActiveIndex(idx);
 
     if (markDone) {
-      setCompletedIds((prev) =>
-        prev.includes(stepId) ? prev : [...prev, stepId],
-      );
+      setCompletedSteps((prev) => {
+        const currentIds = prev[skillId] || [];
+        return currentIds.includes(stepId)
+          ? prev
+          : { ...prev, [skillId]: [...currentIds, stepId] };
+      });
     }
   };
 
