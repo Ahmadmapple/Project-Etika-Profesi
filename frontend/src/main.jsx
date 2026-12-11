@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import './index.css'
 import RegisterScreen from './screens/registerScreen.jsx'
 import LoginScreen from './screens/loginScreen.jsx';
-import ForgotPasswordScreen from './screens/forgotPasswrodScreen.jsx';
+import ForgotPasswordScreen from './screens/forgotPasswordScreen.jsx';
 import HomeScreen from './screens/homeScreen.jsx';
 import AboutScreen from './screens/AboutScreen.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
@@ -12,7 +12,7 @@ import CatalogScreen from './screens/CatalogScreen.jsx';
 import RoadmapScreen from './screens/roadmapScreen.jsx';
 import VerifyEmailScreen from './screens/verifyEmailScreen.jsx';
 import VerifySuccessScreen from "./screens/VerifySuccessScreen.jsx";
-
+import ResetPasswordScreen from "./screens/resetPasswordScreen.jsx";
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
@@ -22,6 +22,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/register" element={<RegisterScreen />} />
         <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
         <Route path="/verify-success" element={<VerifySuccessScreen />} />
+        <Route path="/reset-password" element={<ResetPasswordScreen />} />
 
         <Route path="/tentang" element={<AboutScreen />} />
         <Route path="/profile" element={<ProfileScreen />} />
