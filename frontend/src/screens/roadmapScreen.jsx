@@ -1,9 +1,10 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 import NavBar from "../components/navbar";
 import { ROADMAP_BY_SKILL } from "../data/roadmapData";
+import { loadQuizState } from "../utils/quizStorage";
 
 function DiagonalDotConnector({ fromRightToLeft }) {
   const mobileDots = fromRightToLeft ? [90, 60, 30] : [30, 60, 90];
@@ -60,7 +61,15 @@ function RoadmapScreen() {
   const currentSkill = ROADMAP_BY_SKILL[skillId] || ROADMAP_BY_SKILL.excel;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [completedIds, setCompletedIds] = useState([]);
+  const [completedIds, setCompletedIds] = useState(() => {
+    const saved = loadQuizState();
+    return saved.completedSteps?.[skillId] || [];
+  });
+
+  useEffect(() => {
+    const saved = loadQuizState();
+    setCompletedIds(saved.completedSteps?.[skillId] || []);
+  }, [skillId]);
 
   const handleSelectStep = (idx, stepId, markDone = false) => {
     setActiveIndex(idx);
@@ -82,14 +91,14 @@ function RoadmapScreen() {
       return;
     }
 
-    // Materi biasa
-    if (!step.isQuiz) {
-      navigate(`/roadmap/${skillId}/${step.id}`);
+    // Kuis evaluasi
+    if (step.isQuiz) {
+      navigate(`/roadmap/${skillId}/quiz/${step.id}`);
       return;
     }
 
-    // Pertahankan perilaku kuis sebelumnya
-    handleSelectStep(idx, step.id, true);
+    // Materi biasa
+    navigate(`/roadmap/${skillId}/${step.id}`);
   };
 
   const totalSteps = currentSkill.steps.length;
