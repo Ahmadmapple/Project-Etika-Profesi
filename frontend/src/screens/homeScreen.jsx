@@ -70,12 +70,12 @@ function HomeScreen() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#ECEFEE] font-sans text-[#1E2923]">
+    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
       <NavBar />
 
-      <main className="max-w-6xl mx-auto px-6 md:px-10 py-6 space-y-7">
+      <main className="w-full mx-auto px-6 md:px-10 py-6 space-y-7">
         {/* Banner Hijau */}
-        <section className="w-full rounded-md bg-gradient-to-r from-[#2D6A4F] via-[#214F3C] to-[#1B4332] text-white px-7 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-xs">
+        <section className="w-full rounded-md bg-linear-to-r from-[#2D6A4F] via-[#214F3C] to-[#1B4332] text-white px-7 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-xs">
           <div>
             <h1 className="text-xl md:text-2xl font-bold tracking-tight">
               Halo {userName},
@@ -163,7 +163,7 @@ function HomeScreen() {
                       e.stopPropagation();
                       handleOpenSkill(skill.route);
                     }}
-                    className="w-full py-2 px-4 rounded-sm text-xs font-semibold text-white bg-gradient-to-r from-[#C8A951] to-[#B3923B] hover:opacity-95 transition cursor-pointer"
+                    className="w-full py-2 px-4 rounded-sm text-xs font-semibold text-white bg-linear-to-r from-[#C8A951] to-[#B3923B] hover:opacity-95 transition cursor-pointer"
                   >
                     Mulai Belajar
                   </button>

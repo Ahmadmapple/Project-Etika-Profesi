@@ -6,10 +6,11 @@ import RegisterScreen from './screens/registerScreen.jsx'
 import LoginScreen from './screens/loginScreen.jsx';
 import ForgotPasswordScreen from './screens/forgotPasswrodScreen.jsx';
 import HomeScreen from './screens/homeScreen.jsx';
-import AboutScreen from './screens/aboutScreen.jsx';
+import AboutScreen from './screens/AboutScreen.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
-import CatalogScreen from './screens/catalogScreen.jsx';
+import CatalogScreen from './screens/CatalogScreen.jsx';
 import RoadmapScreen from './screens/roadmapScreen.jsx';
+import VerifyEmailScreen from './screens/verifiyEmailScreen.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/profile" element={<ProfileScreen />} />
         <Route path="/katalog-skill" element={<CatalogScreen />} />
         <Route path="/roadmap/:skillId" element={<RoadmapScreen />} />
+        <Route path="/verify-email" element={<VerifyEmailScreen />} />
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

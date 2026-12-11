@@ -41,10 +41,10 @@ const CREATORS = [
 
 function AboutScreen() {
   return (
-    <div className="w-full min-h-screen bg-[#F5F5F5] font-sans text-[#1E2923] flex flex-col">
+    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923] flex flex-col">
       <NavBar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 md:px-10 py-6 space-y-10 pb-12">
+      <main className="flex-1 w-full mx-auto px-6 md:px-10 py-6 space-y-10 pb-12">
         {/* Hero Banner Tentang MaxSkills */}
         <section className="rounded-md overflow-hidden bg-[#214F3C] text-white grid grid-cols-1 lg:grid-cols-12 shadow-xs">
           <div className="lg:col-span-6 p-7 md:p-10 flex flex-col justify-center space-y-4">
@@ -62,7 +62,7 @@ function AboutScreen() {
             </p>
           </div>
 
-          <div className="lg:col-span-6 min-h-[240px] md:min-h-[300px] overflow-hidden bg-[#193C2E]">
+          <div className="lg:col-span-6 min-h-60 md:min-h-75 overflow-hidden bg-[#193C2E]">
             <img
               src={tentangBanner}
               alt="Tentang MaxSkills"
@@ -114,7 +114,7 @@ function AboutScreen() {
         </section>
 
         {/* Banner Ajakan Mulai Belajar (Diperbesar agar proporsional dengan Figma) */}
-        <section className="w-full rounded-md bg-gradient-to-r from-[#2D6A4F] via-[#214F3C] to-[#1B4332] text-white px-7 py-9 md:px-10 md:py-11 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 shadow-xs">
+        <section className="w-full rounded-md bg-linear-to-r from-[#2D6A4F] via-[#214F3C] to-[#1B4332] text-white px-7 py-9 md:px-10 md:py-11 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 shadow-xs">
           <div className="space-y-2">
             <p className="text-xs uppercase tracking-wider text-white/85 font-semibold">
               LANGKAH KECIL, HASIL NYATA

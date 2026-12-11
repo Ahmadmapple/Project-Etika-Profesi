@@ -1,19 +1,83 @@
 import { useState } from "react";
-import {
-  UserRound,
-  Mail,
-  LockKeyhole,
-  Eye,
-  EyeOff,
-  ChevronDown,
-} from "lucide-react";
-
+import { UserRound, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
+import { supabase } from "../lib/supabase";
+import { useNavigate } from "react-router-dom";
 import logo from "../assets/Logo_utama_MaxSkills-removebg-preview 1.png";
 import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
 
 function RegisterScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    // Validasi nama
+    if (!name.trim()) {
+      setErrorMessage("Nama lengkap wajib diisi.");
+      return;
+    }
+
+    // Validasi password
+    if (password.length < 8) {
+      setErrorMessage("Password minimal harus 8 karakter.");
+      return;
+    }
+
+    // Validasi konfirmasi password
+    if (password !== confirmPassword) {
+      setErrorMessage("Konfirmasi password tidak cocok.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const { error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password: password,
+        options: {
+          data: {
+            full_name: name.trim(),
+          },
+          emailRedirectTo: `${window.location.origin}/login`,
+        },
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      // Bersihkan password setelah registrasi berhasil
+      setPassword("");
+      setConfirmPassword("");
+
+      // Arahkan ke halaman verifikasi email
+      navigate("/verify-email", {
+        state: {
+          email: email.trim(),
+        },
+      });
+    } catch (error) {
+      console.error("Register error:", error);
+
+      setErrorMessage(error.message || "Terjadi kesalahan saat membuat akun.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
@@ -38,7 +102,8 @@ function RegisterScreen() {
               Menuju Sukses.
             </h1>
 
-            <form className="mt-12 space-y-3">
+            <form onSubmit={handleRegister} className="mt-12 space-y-3">
+              {/* Nama Lengkap */}
               <div className="relative">
                 <UserRound
                   size={17}
@@ -51,11 +116,15 @@ function RegisterScreen() {
                   name="name"
                   placeholder="Nama Lengkap"
                   autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-3 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3]"
+                  disabled={loading}
+                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-3 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                 />
               </div>
 
+              {/* Email */}
               <div className="relative">
                 <Mail
                   size={17}
@@ -68,21 +137,15 @@ function RegisterScreen() {
                   name="email"
                   placeholder="Email"
                   autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-3 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3]"
+                  disabled={loading}
+                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-3 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                 />
               </div>
 
-              <div className="relative">
-      
-                <span className="absolute right-8 top-1/2 -translate-y-1/2 h-6 w-px bg-gray-300 pointer-events-none" />
-
-                <ChevronDown
-                  size={17}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
-                />
-              </div>
-
+              {/* Password */}
               <div className="relative">
                 <LockKeyhole
                   size={17}
@@ -95,8 +158,11 @@ function RegisterScreen() {
                   name="password"
                   placeholder="Password"
                   autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3]"
+                  disabled={loading}
+                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                 />
 
                 <button
@@ -111,6 +177,7 @@ function RegisterScreen() {
                 </button>
               </div>
 
+              {/* Konfirmasi Password */}
               <div className="relative">
                 <LockKeyhole
                   size={17}
@@ -123,8 +190,11 @@ function RegisterScreen() {
                   name="confirmPassword"
                   placeholder="Konfirmasi Password"
                   autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3]"
+                  disabled={loading}
+                  className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                 />
 
                 <button
@@ -145,11 +215,27 @@ function RegisterScreen() {
                 </button>
               </div>
 
+              {/* Pesan Error */}
+              {errorMessage && (
+                <p className="text-sm text-red-600 text-center">
+                  {errorMessage}
+                </p>
+              )}
+
+              {/* Pesan Sukses */}
+              {successMessage && (
+                <p className="text-sm text-green-700 text-center">
+                  {successMessage}
+                </p>
+              )}
+
+              {/* Tombol Daftar */}
               <button
                 type="submit"
-                className="w-full cursor-pointer rounded-xl bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] py-2 text-base font-semibold text-white shadow-md transition-all duration-300"
+                disabled={loading}
+                className="w-full cursor-pointer rounded-xl bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] disabled:opacity-60 disabled:cursor-not-allowed py-2 text-base font-semibold text-white shadow-md transition-all duration-300"
               >
-                Daftar
+                {loading ? "Memproses..." : "Daftar"}
               </button>
 
               <p className="text-center text-sm">

@@ -48,12 +48,11 @@ function RoadmapScreen() {
 
   return (
     <div
-      className="w-full min-h-screen font-sans text-[#1E2923]"
-      style={{ background: "linear-gradient(110deg, #F6F7F6 0%, #EBF0EC 55%, #C4D1C9 100%)" }}
+      className="w-full min-h-screen font-sans text-[#1E2923] bg-linear-41 from-white to-gray-300"
     >
       <NavBar />
 
-      <main className="max-w-5xl mx-auto px-5 md:px-10 pt-6 pb-20">
+      <main className="w-full mx-auto px-5 md:px-10 pt-6 pb-20">
         <div className="mb-3">
           <button
             type="button"
@@ -108,7 +107,7 @@ function RoadmapScreen() {
             const cardContent = (
               <div
                 onClick={() => handleSelectStep(idx, step.id, false)}
-                className={`w-full max-w-[330px] bg-white rounded-md p-4 border transition cursor-pointer shadow-xs hover:shadow-sm ${
+                className={`w-full max-w-82.5 bg-white rounded-md p-4 border transition cursor-pointer shadow-xs hover:shadow-sm ${
                   isCurrent
                     ? "border-[#DFC16D] ring-2 ring-[#DFC16D]/30"
                     : isDone
