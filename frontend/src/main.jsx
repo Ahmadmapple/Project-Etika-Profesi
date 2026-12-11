@@ -13,6 +13,7 @@ import RoadmapScreen from './screens/roadmapScreen.jsx';
 import VerifyEmailScreen from './screens/verifyEmailScreen.jsx';
 import VerifySuccessScreen from "./screens/VerifySuccessScreen.jsx";
 import ResetPasswordScreen from "./screens/resetPasswordScreen.jsx";
+import EditProfileScreen from "./screens/editProfileScreen.jsx";
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
         <Route path="/verify-success" element={<VerifySuccessScreen />} />
         <Route path="/reset-password" element={<ResetPasswordScreen />} />
+        <Route path="/edit-profile" element={<EditProfileScreen />} />
 
         <Route path="/tentang" element={<AboutScreen />} />
         <Route path="/profile" element={<ProfileScreen />} />
