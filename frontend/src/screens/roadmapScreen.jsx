@@ -72,6 +72,20 @@ function RoadmapScreen() {
     }
   };
 
+  // Fungsi untuk membuka materi, kuis, atau project
+  const handleOpenStep = (idx, step) => {
+    setActiveIndex(idx);
+
+    // Jika tahap merupakan materi biasa, buka halaman materi
+    if (!step.isQuiz && !step.isFinal) {
+      navigate(`/roadmap/${skillId}/${step.id}`);
+      return;
+    }
+
+    // Kuis dan project tetap mengikuti perilaku sebelumnya
+    handleSelectStep(idx, step.id, true);
+  };
+
   const totalSteps = currentSkill.steps.length;
 
   const progressPercent = totalSteps
@@ -179,7 +193,7 @@ function RoadmapScreen() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleSelectStep(idx, step.id, true);
+                        handleOpenStep(idx, step);
                       }}
                       className="inline-flex items-center gap-1 text-xs font-bold text-[#216A4C] hover:text-[#B28A43] transition-colors cursor-pointer"
                     >

@@ -17,6 +17,7 @@ import VerifyEmailScreen from "./screens/verifyEmailScreen.jsx";
 import VerifySuccessScreen from "./screens/VerifySuccessScreen.jsx";
 import ResetPasswordScreen from "./screens/resetPasswordScreen.jsx";
 import EditProfileScreen from "./screens/editProfileScreen.jsx";
+import LearningMaterialScreen from "./screens/learningMaterialScreen.jsx";
 
 // Route Guards
 import GuestRoute from "./components/guestRoute.jsx";
@@ -60,6 +61,10 @@ createRoot(document.getElementById("root")).render(
           <Route path="/roadmap/:skillId" element={<RoadmapScreen />} />
           <Route path="/profile" element={<ProfileScreen />} />
           <Route path="/edit-profile" element={<EditProfileScreen />} />
+          <Route
+            path="/roadmap/:skillId/:stepId"
+            element={<LearningMaterialScreen />}
+          />
         </Route>
 
         {/* =================================
