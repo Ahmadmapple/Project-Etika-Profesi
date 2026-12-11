@@ -18,6 +18,7 @@ import VerifySuccessScreen from "./screens/VerifySuccessScreen.jsx";
 import ResetPasswordScreen from "./screens/resetPasswordScreen.jsx";
 import EditProfileScreen from "./screens/editProfileScreen.jsx";
 import LearningMaterialScreen from "./screens/learningMaterialScreen.jsx";
+import ProjectScreen from "./screens/projectScreen.jsx";
 
 // Route Guards
 import GuestRoute from "./components/guestRoute.jsx";
@@ -65,6 +66,7 @@ createRoot(document.getElementById("root")).render(
             path="/roadmap/:skillId/:stepId"
             element={<LearningMaterialScreen />}
           />
+          <Route path="/project/:skillId" element={<ProjectScreen />} />
         </Route>
 
         {/* =================================

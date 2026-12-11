@@ -101,7 +101,7 @@ function LearningMaterialScreen({ onComplete }) {
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex min-h-[112px] items-center gap-4 rounded-lg border border-[#E1E8E3] p-4 transition-colors hover:border-[#B58B35] hover:bg-[#FCFBF7]"
+                  className="group flex min-h-28 items-center gap-4 rounded-lg border border-[#E1E8E3] p-4 transition-colors hover:border-[#B58B35] hover:bg-[#FCFBF7]"
                 >
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#EEF5F0] text-[#214F3C]">
                     <BookOpen size={25} />

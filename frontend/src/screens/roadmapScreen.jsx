@@ -76,13 +76,19 @@ function RoadmapScreen() {
   const handleOpenStep = (idx, step) => {
     setActiveIndex(idx);
 
-    // Jika tahap merupakan materi biasa, buka halaman materi
-    if (!step.isQuiz && !step.isFinal) {
+    // Project akhir
+    if (step.isFinal) {
+      navigate(`/project/${skillId}`);
+      return;
+    }
+
+    // Materi biasa
+    if (!step.isQuiz) {
       navigate(`/roadmap/${skillId}/${step.id}`);
       return;
     }
 
-    // Kuis dan project tetap mengikuti perilaku sebelumnya
+    // Pertahankan perilaku kuis sebelumnya
     handleSelectStep(idx, step.id, true);
   };
 
