@@ -68,7 +68,8 @@ function CatalogScreen() {
         {/* Banner Hijau Katalog Skill */}
         <section className="w-full rounded-md bg-linear-to-r from-[#15563C] via-[#216B4C] to-[#2D7956] text-white px-7 py-8 shadow-xs">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Temukan <span className = "text-[#FFCB0D]"> Skill mu </span> dari sekarang
+            Temukan <span className="text-[#FFCB0D]"> Skill mu </span> dari
+            sekarang
           </h1>
           <p className="text-xs md:text-sm text-white/90 mt-1.5 max-w-2xl leading-relaxed">
             Pilih keterampilan praktis yang paling sesuai dengan kebutuhan
@@ -93,69 +94,71 @@ function CatalogScreen() {
           </div>
 
           {/* Filter Kategori (Lebar merata mengikuti baris penuh) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
             {CATEGORIES.map((category) => {
-                const isActive = selectedCategory === category;
-                return (
+              const isActive = selectedCategory === category;
+              return (
                 <button
-                    key={category}
-                    type="button"
-                    onClick={() => setSelectedCategory(category)}
-                    className={`w-full py-2.5 px-4 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer text-center ${
+                  key={category}
+                  type="button"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`w-full py-2.5 px-4 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer text-center ${
                     isActive
-                        ? "bg-[#214F3C] text-white shadow-2xs"
-                        : "bg-white text-[#6C7470] border border-gray-200 hover:border-[#214F3C]/40 hover:text-[#214F3C]"
-                    }`}
+                      ? "bg-[#214F3C] text-white shadow-2xs"
+                      : "bg-white text-[#6C7470] border border-gray-200 hover:border-[#214F3C]/40 hover:text-[#214F3C]"
+                  }`}
                 >
-                    {category}
+                  {category}
                 </button>
-                );
+              );
             })}
-            </div>
+          </div>
         </section>
 
         {/* Grid Kartu Skill */}
         <section>
           {filteredSkills.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 items-stretch">
               {filteredSkills.map((skill) => (
                 <div
                   key={skill.id}
-                  onClick={() => handleOpenSkill(skill.route)}
-                  className="bg-white border border-gray-200 rounded-md overflow-hidden shadow-2xs hover:shadow-sm hover:border-[#214F3C]/40 transition flex flex-col justify-between cursor-pointer group"
+                  className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group"
                 >
-                  <div>
-                    <div className="w-full h-44 bg-gray-100 overflow-hidden">
-                      <img
-                        src={skill.image}
-                        alt={skill.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-300"
-                      />
-                    </div>
-
-                    <div className="p-4 space-y-2">
-                      <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-sm bg-[#214F3C]/10 text-[#214F3C]">
-                        {skill.category}
-                      </span>
-                      <h2 className="text-sm font-bold text-[#1E2923]">
-                        {skill.title}
-                      </h2>
-                      <p className="text-xs text-[#6C7470] leading-relaxed">
-                        {skill.description}
-                      </p>
-                    </div>
+                  {/* Skill Image */}
+                  <div className="w-full h-45 shrink-0 bg-gray-100 overflow-hidden">
+                    <img
+                      src={skill.image}
+                      alt={skill.title}
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
                   </div>
 
-                  <div className="px-4 pb-4 pt-1">
+                  {/* Skill Information */}
+                  <div className="p-4 flex flex-col flex-1">
+                    {/* Category Badge */}
+                    <span className="inline-block w-fit text-[11px] font-semibold px-2.5 py-0.5 rounded-sm bg-[#214F3C]/10 text-[#214F3C]">
+                      {skill.category}
+                    </span>
+
+                    {/* Skill Title */}
+                    <h2 className="text-base font-semibold text-[#1E2923] mt-2">
+                      {skill.title}
+                    </h2>
+
+                    {/* Skill Description */}
+                    <p className="text-xs text-[#6C7470] mt-1.5 leading-relaxed">
+                      {skill.description}
+                    </p>
+
+                    {/* Start Learning Button */}
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenSkill(skill.route);
-                      }}
-                      className="w-full py-2 px-4 rounded-sm text-xs font-semibold text-white bg-linear-to-r from-[#C8A951] to-[#B3923B] hover:opacity-95 transition cursor-pointer"
+                      onClick={() => handleOpenSkill(skill.route)}
+                      className="w-full mt-auto pt-3 cursor-pointer"
                     >
-                      Mulai Belajar
+                      <span className="w-full h-7.5 rounded-md flex items-center justify-center text-xs font-semibold text-white bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] transition-all">
+                        Mulai Belajar
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -166,8 +169,10 @@ function CatalogScreen() {
               <p className="text-sm font-semibold text-[#1E2923]">
                 Skill tidak ditemukan
               </p>
+
               <p className="text-xs text-[#6C7470]">
-                Coba gunakan kata kunci lain atau pilih kategori &quot;Semua&quot;.
+                Coba gunakan kata kunci lain atau pilih kategori
+                &quot;Semua&quot;.
               </p>
             </div>
           )}

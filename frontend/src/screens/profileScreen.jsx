@@ -6,6 +6,7 @@ import {
   Clapperboard,
   Palette,
 } from "lucide-react";
+import { useAuthUser } from "../hooks/useAuthUser";
 import NavBar from "../components/navbar";
 
 function ProfileScreen() {
@@ -13,6 +14,7 @@ function ProfileScreen() {
   const [openSkills, setOpenSkills] = useState({
     capcut: true,
   });
+  const { fullName } = useAuthUser();
 
   // Data keterampilan dan materi
   const skills = [
@@ -100,7 +102,7 @@ function ProfileScreen() {
               Nama Tampilan
             </p>
 
-            <h2 className="text-3xl font-semibold text-white">Mutiara</h2>
+            <h2 className="text-3xl font-semibold text-white">{fullName}</h2>
           </div>
 
           <Link

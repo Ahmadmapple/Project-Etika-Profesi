@@ -2,8 +2,10 @@ import { Link, NavLink } from "react-router-dom";
 import { useState } from "react";
 import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
 import { ChevronDown, UserRound, LogOut } from "lucide-react";
+import { useAuthUser } from "../hooks/useAuthUser";
 
 function NavBar() {
+  const { fullName, loading } = useAuthUser();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const navItems = [
@@ -43,7 +45,11 @@ function NavBar() {
           onClick={() => setIsDropdownOpen(!isDropdownOpen)}
           className="hover:cursor-pointer flex items-center gap-1 px-3 py-2 text-[#214F3C] text-sm hover:bg-gray-50 rounded-md transition-colors duration-200"
         >
-          <span>Mutiara</span>
+          {loading ? (
+            <span>Pengguna</span>
+          ) : (
+            <span>{fullName}</span>
+          )}
           <ChevronDown
             size={16}
             className={`transition-transform duration-200 ${

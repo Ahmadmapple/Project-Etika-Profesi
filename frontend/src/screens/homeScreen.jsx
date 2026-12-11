@@ -4,7 +4,7 @@ import NavBar from "../components/navbar";
 import skillExcel from "../assets/skillExcel.png";
 import skillCapcut from "../assets/skillCapcut.png";
 import skillCanva from "../assets/skillCanva.png";
-
+import { useAuthUser } from "../hooks/useAuthUser";
 const SKILLS_DATA = [
   {
     id: "excel",
@@ -73,7 +73,7 @@ function ProgressRing({ percent = 0, size = 56 }) {
 function HomeScreen() {
   const navigate = useNavigate();
 
-  const [userName] = useState("Mutiara");
+  const { fullName } = useAuthUser();
   const [progressMap] = useState(INITIAL_PROGRESS);
 
   const handleOpenSkill = (route) => {
@@ -89,7 +89,7 @@ function HomeScreen() {
         <section className="w-full min-h-45 rounded-2xl border border-[#A99A71]/70 bg-linear-to-r from-[#15563C] via-[#216B4C] to-[#2D7956] text-white px-7 md:px-8 py-7 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_370px] gap-6 items-center">
           {/* Greeting */}
           <div>
-            <p className="text-lg md:text-xl font-normal">Halo {userName},</p>
+            <p className="text-lg md:text-xl font-normal">Halo {fullName},</p>
 
             <h1 className="mt-1 text-2xl md:text-[30px] font-semibold leading-tight">
               Mari Bangun Skill Anda Hari Ini!
@@ -110,6 +110,7 @@ function HomeScreen() {
         </section>
 
         {/* LANJUTKAN BELAJAR */}
+
         <section className="space-y-3">
           <h2 className="text-lg md:text-xl font-bold text-[#1E2923]">
             Lanjutkan Belajar
@@ -122,16 +123,7 @@ function HomeScreen() {
               return (
                 <div
                   key={skill.id}
-                  onClick={() => handleOpenSkill(skill.route)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleOpenSkill(skill.route);
-                    }
-                  }}
-                  className="bg-white border border-gray-200 rounded-xl px-4 md:px-4.5 py-4 min-h-23.5 flex items-center gap-4 shadow-sm hover:border-[#214F3C]/50 hover:shadow-md transition-all cursor-pointer"
+                  className="bg-white border border-gray-200 rounded-xl px-4 md:px-4.5 py-4 min-h-23.5 flex items-center gap-4 shadow-sm hover:border-[#214F3C]/50 hover:shadow-md transition-all"
                 >
                   {/* Progress Ring */}
                   <ProgressRing percent={percent} size={56} />
@@ -144,7 +136,7 @@ function HomeScreen() {
 
                     <p className="text-xs text-[#6C7470] mt-1">
                       {percent > 0
-                        ? `Lanjutkan materi Anda`
+                        ? "Lanjutkan materi Anda"
                         : skill.continueSubtitle}
                     </p>
                   </div>
@@ -160,23 +152,14 @@ function HomeScreen() {
             Jelajahi Skill Siap Kerja
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 items-stretch">
             {SKILLS_DATA.map((skill) => (
               <div
                 key={skill.id}
-                onClick={() => handleOpenSkill(skill.route)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleOpenSkill(skill.route);
-                  }
-                }}
-                className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col group"
+                className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group"
               >
                 {/* Skill Image */}
-                <div className="w-full h-45 bg-gray-100 overflow-hidden">
+                <div className="w-full h-45 shrink-0 bg-gray-100 overflow-hidden">
                   <img
                     src={skill.image}
                     alt={skill.title}
@@ -197,13 +180,12 @@ function HomeScreen() {
                   {/* Start Learning Button */}
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenSkill(skill.route);
-                    }}
-                    className="w-full mt-3 h-7.5 rounded-md text-xs font-semibold text-white bg-linear-to-r from-[#C8A951] to-[#B3923B] hover:from-[#B3923B] hover:to-[#A27F30] transition-all cursor-pointer"
+                    onClick={() => handleOpenSkill(skill.route)}
+                    className="w-full mt-auto pt-3 hover:cursor-pointer"
                   >
-                    Mulai Belajar
+                    <span className="w-full h-7.5 rounded-md flex items-center justify-center text-xs font-semibold text-white bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] transition-all">
+                      Mulai Belajar
+                    </span>
                   </button>
                 </div>
               </div>

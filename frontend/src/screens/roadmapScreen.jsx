@@ -1,29 +1,53 @@
 import { Fragment, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+
 import NavBar from "../components/navbar";
 import { ROADMAP_BY_SKILL } from "../data/roadmapData";
 
 function DiagonalDotConnector({ fromRightToLeft }) {
-  const startX = fromRightToLeft ? 156 : 44;
-  const endX = fromRightToLeft ? 44 : 156;
+  const mobileDots = fromRightToLeft ? [90, 60, 30] : [30, 60, 90];
+  const tabletDots = fromRightToLeft ? [102, 70, 38] : [38, 70, 102];
+  const desktopDots = fromRightToLeft ? [144, 95, 46] : [46, 95, 144];
+  const dotPositions = [6, 22, 38];
 
   return (
-    <div className="flex justify-center -my-1">
-      <svg width="200" height="112" viewBox="0 0 200 112" fill="none" aria-hidden="true" className="overflow-visible">
-        {Array.from({ length: 7 }).map((_, i) => {
-          const t = (i + 1) / 8;
-          return (
-            <circle
-              key={i}
-              cx={startX + (endX - startX) * t}
-              cy={6 + 100 * t}
-              r="4.5"
-              fill="#5D756A"
-              fillOpacity="0.88"
-            />
-          );
-        })}
+    <div className="flex justify-center h-11">
+      <svg
+        width="120"
+        height="44"
+        viewBox="0 0 120 44"
+        fill="none"
+        aria-hidden="true"
+        className="block sm:hidden overflow-visible"
+      >
+        {mobileDots.map((x, i) => (
+          <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
+        ))}
+      </svg>
+      <svg
+        width="140"
+        height="44"
+        viewBox="0 0 140 44"
+        fill="none"
+        aria-hidden="true"
+        className="hidden sm:block md:hidden overflow-visible"
+      >
+        {tabletDots.map((x, i) => (
+          <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
+        ))}
+      </svg>
+      <svg
+        width="190"
+        height="44"
+        viewBox="0 0 190 44"
+        fill="none"
+        aria-hidden="true"
+        className="hidden md:block overflow-visible"
+      >
+        {desktopDots.map((x, i) => (
+          <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
+        ))}
       </svg>
     </div>
   );
@@ -34,140 +58,185 @@ function RoadmapScreen() {
   const { skillId } = useParams();
 
   const currentSkill = ROADMAP_BY_SKILL[skillId] || ROADMAP_BY_SKILL.excel;
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [completedIds, setCompletedIds] = useState([]);
 
   const handleSelectStep = (idx, stepId, markDone = false) => {
     setActiveIndex(idx);
+
     if (markDone) {
-      setCompletedIds((prev) => (prev.includes(stepId) ? prev : [...prev, stepId]));
+      setCompletedIds((prev) =>
+        prev.includes(stepId) ? prev : [...prev, stepId],
+      );
     }
   };
 
-  const progressPercent = Math.round((completedIds.length / currentSkill.steps.length) * 100);
+  const totalSteps = currentSkill.steps.length;
+
+  const progressPercent = totalSteps
+    ? Math.round((completedIds.length / totalSteps) * 100)
+    : 0;
 
   return (
-    <div
-      className="w-full min-h-screen font-sans text-[#1E2923] bg-linear-41 from-white to-gray-300"
-    >
+    <div className="w-full min-h-screen font-sans text-[#1E2923] bg-linear-41 from-white to-[#CED5D5]">
       <NavBar />
 
-      <main className="w-full mx-auto px-5 md:px-10 pt-6 pb-20">
-        <div className="mb-3">
-          <button
-            type="button"
-            onClick={() => navigate("/katalog-skill")}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-white/95 hover:bg-white text-[#214F3C] border border-[#214F3C]/20 shadow-2xs text-xs font-semibold transition cursor-pointer"
-          >
-            <ArrowLeft size={15} />
-            <span>Kembali ke Katalog</span>
-          </button>
-        </div>
-
-        <header className="max-w-lg mx-auto text-center space-y-2 mb-10">
-          <p className="text-[11px] font-bold tracking-[0.18em] text-[#6E7873] uppercase">
-            {currentSkill.badge}
-          </p>
-          <h1 className="text-2xl md:text-3xl font-bold text-[#1E2923] tracking-tight">
-            {currentSkill.title}
-          </h1>
-          <p className="text-xs md:text-sm text-[#5E6762] leading-relaxed">
-            {currentSkill.subtitle}
-          </p>
-
-          <div className="w-64 mx-auto pt-2 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-medium text-[#5A6560]">
-              <span>Progress belajar</span>
-              <span>
-                {completedIds.length} / {currentSkill.steps.length} selesai
-              </span>
-            </div>
-            <div className="w-full h-1.5 bg-[#CFD8D3] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#214F3C] rounded-full transition-all duration-300"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+      <main className="w-full mx-auto px-3 sm:px-5 md:px-7 lg:px-8 pt-6 pb-20">
+        <div className="max-w-[1600px] mx-auto">
+          <div className="mb-4">
+            <button
+              type="button"
+              onClick={() => navigate("/katalog-skill")}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-white hover:bg-[#F5F8F6] text-[#214F3C] border border-[#B7D0C2] shadow-sm text-xs font-semibold transition cursor-pointer"
+            >
+              <ArrowLeft size={15} />
+              <span>Kembali ke Katalog</span>
+            </button>
           </div>
-        </header>
 
-        <section className="relative max-w-4xl mx-auto">
-          {currentSkill.steps.map((step, idx) => {
-            const isRightSide = idx % 2 === 0;
-            const isCurrent = activeIndex === idx;
-            const isDone = completedIds.includes(step.id);
-            const isLast = idx === currentSkill.steps.length - 1;
+          <header className="max-w-2xl mx-auto text-center space-y-2 mb-12">
+            <p className="text-[11px] md:text-xs font-bold tracking-[0.18em] text-[#B28A43] uppercase">
+              {currentSkill.badge}
+            </p>
 
-            const circleStyle = isCurrent
-              ? "bg-[#DFC16D] text-[#1E2923] border-[#C9A648] ring-4 ring-[#DFC16D]/35"
-              : isDone
-              ? "bg-[#1B4332] text-white border-[#1B4332]"
-              : "bg-[#235441] text-white border-[#235441]";
+            <h1 className="text-2xl md:text-3xl font-bold text-[#214F3C] tracking-tight">
+              {currentSkill.title}
+            </h1>
 
-            const cardContent = (
-              <div
-                onClick={() => handleSelectStep(idx, step.id, false)}
-                className={`w-full max-w-82.5 bg-white rounded-md p-4 border transition cursor-pointer shadow-xs hover:shadow-sm ${
-                  isCurrent
-                    ? "border-[#DFC16D] ring-2 ring-[#DFC16D]/30"
-                    : isDone
-                    ? "border-[#214F3C]/45"
-                    : "border-white hover:border-[#214F3C]/30"
-                }`}
-              >
-                <p className="text-[10px] font-semibold tracking-wider text-[#8C9590] uppercase mb-1">
-                  {step.type}
-                </p>
-                <h2 className="text-xs md:text-sm font-bold text-[#1E2923] leading-snug">
-                  {step.title}
-                </h2>
-                <p className="text-[11px] text-[#646D68] mt-1 leading-relaxed">
-                  {step.description}
-                </p>
+            <p className="text-xs md:text-sm text-[#65766C] leading-relaxed">
+              {currentSkill.subtitle}
+            </p>
 
-                <div className="mt-2.5 pt-0.5 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSelectStep(idx, step.id, true);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#214F3C] hover:underline cursor-pointer"
-                  >
-                    <span>{step.actionLabel}</span>
-                    <ArrowRight size={12} />
-                  </button>
-                  {isDone && (
-                    <span className="text-[10px] font-semibold text-[#214F3C]">✓ Selesai</span>
-                  )}
-                </div>
+            <div className="w-64 md:w-72 mx-auto pt-3 space-y-2">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-[#65766C]">
+                <span>Progress belajar</span>
+
+                <span className="text-[#216A4C]">{progressPercent}%</span>
               </div>
-            );
 
-            return (
-              <Fragment key={step.id}>
-                <div className="grid grid-cols-[1fr_150px_1fr] md:grid-cols-[1fr_200px_1fr] items-center">
-                  <div className="pr-2 md:pr-3 flex justify-end">{!isRightSide && cardContent}</div>
+              <div className="w-full h-2 bg-[#DCE8E1] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#216A4C] rounded-full transition-all duration-500"
+                  style={{
+                    width: `${progressPercent}%`,
+                  }}
+                />
+              </div>
 
-                  <div className={`flex items-center ${isRightSide ? "justify-end pr-3" : "justify-start pl-3"}`}>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectStep(idx, step.id, false)}
-                      aria-label={`Langkah ${step.label}`}
-                      className={`w-12 h-12 md:w-14 md:h-14 rounded-full border-2 flex items-center justify-center font-bold text-sm md:text-base shadow-xs transition hover:scale-105 cursor-pointer ${circleStyle}`}
-                    >
-                      {step.isFinal ? <Star size={18} className="fill-current" /> : step.label}
-                    </button>
+              <p className="text-[10px] text-[#84938A]">
+                {completedIds.length} / {totalSteps} tahapan selesai
+              </p>
+            </div>
+          </header>
+
+          <section className="relative w-full max-w-[1600px] mx-auto">
+            {currentSkill.steps.map((step, idx) => {
+              const isRightSide = idx % 2 === 0;
+              const isCurrent = activeIndex === idx;
+              const isDone = completedIds.includes(step.id);
+              const isLast = idx === totalSteps - 1;
+
+              const circleStyle = isCurrent
+                ? "bg-[#F4D66F] text-[#214F3C] border-[#D6B34D] ring-4 ring-[#F4D66F]/30"
+                : isDone
+                  ? "bg-[#216A4C] text-white border-[#216A4C]"
+                  : "bg-[#205640] text-white border-[#205640]";
+
+              const cardContent = (
+                <div
+                  onClick={() => handleSelectStep(idx, step.id, false)}
+                  className={`w-full min-h-35 bg-white rounded-lg px-4 py-4 md:px-5 md:py-5 border transition-all cursor-pointer shadow-sm hover:shadow-md ${
+                    isCurrent
+                      ? "border-[#D6B34D] ring-2 ring-[#F4D66F]/30"
+                      : isDone
+                        ? "border-[#B7D5C4]"
+                        : "border-[#E2EAE5] hover:border-[#6D9D83]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <p className="text-[10px] md:text-xs font-bold tracking-wide text-[#B28A43] uppercase">
+                      {step.type}
+                    </p>
+
+                    {isDone && (
+                      <span className="shrink-0 rounded-full bg-[#E5F1E9] border border-[#C9DFD0] px-2 py-0.5 text-[9px] font-semibold text-[#28714D]">
+                        Selesai
+                      </span>
+                    )}
                   </div>
 
-                  <div className="pl-2 md:pl-3 flex justify-start">{isRightSide && cardContent}</div>
-                </div>
+                  <h2 className="text-sm md:text-base font-bold text-[#214F3C] leading-snug">
+                    {step.title}
+                  </h2>
 
-                {!isLast && <DiagonalDotConnector fromRightToLeft={isRightSide} />}
-              </Fragment>
-            );
-          })}
-        </section>
+                  <p className="text-xs md:text-sm text-[#65766C] mt-1.5 leading-relaxed">
+                    {step.description}
+                  </p>
+
+                  <div className="mt-3 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectStep(idx, step.id, true);
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#216A4C] hover:text-[#B28A43] transition-colors cursor-pointer"
+                    >
+                      <span>{step.actionLabel}</span>
+                      <ArrowRight size={13} />
+                    </button>
+
+                    {isDone && (
+                      <span className="text-[10px] font-semibold text-[#28714D]">
+                        ✓ Selesai
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+
+              return (
+                <Fragment key={step.id}>
+                  <div className="grid grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_190px_minmax(0,1fr)] items-center">
+                    <div className="pr-2 sm:pr-4 md:pr-5 flex justify-start">
+                      {!isRightSide && cardContent}
+                    </div>
+
+                    <div
+                      className={`flex items-center ${
+                        isRightSide
+                          ? "justify-end pr-2 sm:pr-3 translate-x-2"
+                          : "justify-start pl-2 sm:pl-3 -translate-x-2"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSelectStep(idx, step.id, false)}
+                        aria-label={`Langkah ${step.label}`}
+                        className={`w-15 h-15 sm:w-17 sm:h-17 md:w-21 md:h-21 rounded-full border-2 flex items-center justify-center font-bold text-xl md:text-2xl shadow-md transition-all hover:scale-105 cursor-pointer ${circleStyle}`}
+                      >
+                        {step.isFinal ? (
+                          <Star size={24} className="fill-current" />
+                        ) : (
+                          step.label
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="pl-2 sm:pl-4 md:pl-5 flex justify-end">
+                      {isRightSide && cardContent}
+                    </div>
+                  </div>
+
+                  {!isLast && (
+                    <DiagonalDotConnector fromRightToLeft={isRightSide} />
+                  )}
+                </Fragment>
+              );
+            })}
+          </section>
+        </div>
       </main>
     </div>
   );
