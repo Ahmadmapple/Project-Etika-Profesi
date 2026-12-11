@@ -13,6 +13,7 @@ import AboutScreen from "./screens/AboutScreen.jsx";
 import ProfileScreen from "./screens/ProfileScreen.jsx";
 import CatalogScreen from "./screens/CatalogScreen.jsx";
 import RoadmapScreen from "./screens/roadmapScreen.jsx";
+import QuizScreen from "./screens/quizScreen.jsx";
 import VerifyEmailScreen from "./screens/verifyEmailScreen.jsx";
 import VerifySuccessScreen from "./screens/VerifySuccessScreen.jsx";
 import ResetPasswordScreen from "./screens/resetPasswordScreen.jsx";
@@ -60,6 +61,10 @@ createRoot(document.getElementById("root")).render(
 
         <Route element={<RequireAuth />}>
           <Route path="/roadmap/:skillId" element={<RoadmapScreen />} />
+          <Route
+            path="/roadmap/:skillId/quiz/:quizId"
+            element={<QuizScreen />}
+          />
           <Route path="/profile" element={<ProfileScreen />} />
           <Route path="/edit-profile" element={<EditProfileScreen />} />
           <Route
