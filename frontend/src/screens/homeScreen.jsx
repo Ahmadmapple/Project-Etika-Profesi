@@ -73,7 +73,7 @@ function ProgressRing({ percent = 0, size = 56 }) {
 function HomeScreen() {
   const navigate = useNavigate();
 
-  const { fullName } = useAuthUser();
+  const { user, fullName, loading } = useAuthUser();
   const [progressMap] = useState(INITIAL_PROGRESS);
 
   const handleOpenSkill = (route) => {
@@ -89,7 +89,9 @@ function HomeScreen() {
         <section className="w-full min-h-45 rounded-2xl border border-[#A99A71]/70 bg-linear-to-r from-[#15563C] via-[#216B4C] to-[#2D7956] text-white px-7 md:px-8 py-7 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_370px] gap-6 items-center">
           {/* Greeting */}
           <div>
-            <p className="text-lg md:text-xl font-normal">Halo {fullName},</p>
+            {!loading && user && (
+              <p className="text-lg md:text-xl font-normal">Halo {fullName},</p>
+            )}
 
             <h1 className="mt-1 text-2xl md:text-[30px] font-semibold leading-tight">
               Mari Bangun Skill Anda Hari Ini!

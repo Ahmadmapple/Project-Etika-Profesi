@@ -38,7 +38,7 @@ export function useAuthUser() {
   const fullName =
     user?.user_metadata?.full_name?.trim() ||
     user?.email?.split("@")[0] ||
-    "Pengguna";
+    "";
 
   return {
     user,

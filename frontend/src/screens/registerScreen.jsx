@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { UserRound, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
+import {
+  UserRound,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+} from "lucide-react";
+
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -11,6 +19,7 @@ function RegisterScreen() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
   const [nameError, setNameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
@@ -98,9 +107,11 @@ function RegisterScreen() {
         throw error;
       }
 
+      // Bersihkan password setelah registrasi berhasil
       setPassword("");
       setConfirmPassword("");
 
+      // Arahkan ke halaman verifikasi email
       navigate("/verify-email", {
         state: {
           email: email.trim(),
@@ -116,7 +127,18 @@ function RegisterScreen() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
+    <div className="relative w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
+      {/* Kembali ke Beranda */}
+      <div className="absolute top-5 left-5 sm:top-6 sm:left-8 z-10">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#214F3C] hover:text-[#C79D45] transition-colors"
+        >
+          <ArrowLeft size={16} />
+          Kembali ke Beranda
+        </Link>
+      </div>
+
       {/* Logo Utama */}
       <img
         src={logo}
@@ -139,7 +161,7 @@ function RegisterScreen() {
             <h1 className="mt-4 text-center text-xl font-semibold text-gray-800 leading-6">
               Buat Akun Baru, Mulai Perjalananmu
               <br />
-              Menuju Sukses.
+              Menuju Sukses
             </h1>
 
             {/* Register Form */}
@@ -179,6 +201,7 @@ function RegisterScreen() {
                   />
                 </div>
 
+                {/* Help Text Nama */}
                 {nameError ? (
                   <p className="ml-1 text-[10px] text-red-600">{nameError}</p>
                 ) : (
@@ -244,7 +267,6 @@ function RegisterScreen() {
                       setErrorMessage("");
                     }}
                     required
-                    minLength={8}
                     disabled={loading}
                     aria-describedby="password-help"
                     className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
@@ -265,12 +287,20 @@ function RegisterScreen() {
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
+
+                {/* Help Text Password */}
                 {passwordError ? (
-                  <p className="ml-1 text-[10px] text-red-600">
+                  <p
+                    id="password-help"
+                    className="ml-1 text-[10px] text-red-600"
+                  >
                     {passwordError}
                   </p>
                 ) : (
-                  <p className="ml-1 text-[10px] text-[#8A948E]">
+                  <p
+                    id="password-help"
+                    className="ml-1 text-[10px] text-[#8A948E]"
+                  >
                     Gunakan password minimal 8 karakter.
                   </p>
                 )}
@@ -298,7 +328,6 @@ function RegisterScreen() {
                     }}
                     required
                     disabled={loading}
-                    aria-describedby="confirm-password-help"
                     className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                   />
 
@@ -321,6 +350,8 @@ function RegisterScreen() {
                     )}
                   </button>
                 </div>
+
+                {/* Error Konfirmasi Password */}
                 {confirmPasswordError && (
                   <p className="ml-1 text-[10px] text-red-600">
                     {confirmPasswordError}

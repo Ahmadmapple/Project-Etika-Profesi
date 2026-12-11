@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Mail, LockKeyhole, Eye, EyeOff, ArrowLeft } from "lucide-react";
+
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 import logo from "../assets/Logo_utama_MaxSkills-removebg-preview 1.png";
@@ -8,6 +9,7 @@ import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
 
 function LoginScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -41,8 +43,10 @@ function LoginScreen() {
       // Bersihkan password
       setPassword("");
 
-      // Arahkan pengguna ke halaman utama
-      navigate("/");
+      // Kembali ke halaman yang sebelumnya ingin diakses
+      navigate(location.state?.from || "/", {
+        replace: true,
+      });
     } catch (error) {
       console.error("Login error:", error);
 
@@ -65,7 +69,18 @@ function LoginScreen() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
+    <div className="relative w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
+      {/* Kembali ke Beranda */}
+      <div className="absolute top-5 left-5 sm:top-6 sm:left-8 z-10">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#214F3C] hover:text-[#C79D45] transition-colors"
+        >
+          <ArrowLeft size={16} />
+          Kembali ke Beranda
+        </Link>
+      </div>
+
       {/* Logo Utama */}
       <img
         src={logo}
@@ -88,7 +103,7 @@ function LoginScreen() {
             <h1 className="mt-6 text-center text-2xl font-semibold text-gray-800">
               Selamat Datang
               <br />
-              Masuk untuk Raih Masa Depan.
+              Masuk untuk Raih Masa Depan
             </h1>
 
             {/* Login Form */}
