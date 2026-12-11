@@ -10,7 +10,8 @@ import AboutScreen from './screens/AboutScreen.jsx';
 import ProfileScreen from './screens/ProfileScreen.jsx';
 import CatalogScreen from './screens/CatalogScreen.jsx';
 import RoadmapScreen from './screens/roadmapScreen.jsx';
-import VerifyEmailScreen from './screens/verifiyEmailScreen.jsx';
+import VerifyEmailScreen from './screens/verifyEmailScreen.jsx';
+import VerifySuccessScreen from "./screens/VerifySuccessScreen.jsx";
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/" element={<HomeScreen />} />
         <Route path="/register" element={<RegisterScreen />} />
         <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
+        <Route path="/verify-success" element={<VerifySuccessScreen />} />
 
         <Route path="/tentang" element={<AboutScreen />} />
         <Route path="/profile" element={<ProfileScreen />} />

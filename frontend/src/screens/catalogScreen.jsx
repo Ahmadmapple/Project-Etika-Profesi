@@ -66,9 +66,9 @@ function CatalogScreen() {
 
       <main className="w-full mx-auto px-6 md:px-10 py-6 space-y-6 pb-12">
         {/* Banner Hijau Katalog Skill */}
-        <section className="w-full rounded-md bg-linear-to-r from-[#2D6A4F] via-[#214F3C] to-[#1B4332] text-white px-7 py-8 shadow-xs">
+        <section className="w-full rounded-md bg-linear-to-r from-[#15563C] via-[#216B4C] to-[#2D7956] text-white px-7 py-8 shadow-xs">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Katalog Skill Siap Kerja
+            Temukan <span className = "text-[#FFCB0D]"> Skill mu </span> dari sekarang
           </h1>
           <p className="text-xs md:text-sm text-white/90 mt-1.5 max-w-2xl leading-relaxed">
             Pilih keterampilan praktis yang paling sesuai dengan kebutuhan

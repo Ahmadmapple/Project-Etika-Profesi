@@ -52,7 +52,7 @@ function RegisterScreen() {
           data: {
             full_name: name.trim(),
           },
-          emailRedirectTo: `${window.location.origin}/login`,
+          emailRedirectTo: `${window.location.origin}/verify-success`,
         },
       });
 
