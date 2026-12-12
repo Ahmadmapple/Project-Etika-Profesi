@@ -134,8 +134,9 @@ function HomeScreen() {
 
       const completedCount = steps.filter(isStepCompleted).length;
 
-      // Kartu baru muncul setelah minimal satu tahap selesai.
-      if (completedCount === 0) return [];
+      if (completedCount === 0 || completedCount === steps.length) {
+        return [];
+      }
 
       const currentStage = steps.find((step) => !isStepCompleted(step));
 
