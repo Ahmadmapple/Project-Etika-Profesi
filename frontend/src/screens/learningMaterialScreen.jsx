@@ -503,7 +503,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
                     <Clock size={17} className="text-[#B58B35]" />
 
                     <p className="text-sm font-semibold text-[#26342D]">
-                      Waktu membaca materi
+                      Waktu mempelajari materi
                     </p>
                   </div>
 

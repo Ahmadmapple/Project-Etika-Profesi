@@ -1,4 +1,3 @@
-
 // Data proyek akhir MaxSkills.
 // File ini terpisah dari roadmapData.js dan lessonData.js.
 // Kunci objek menggunakan skillId: excel, canva, dan capcut.
@@ -27,7 +26,7 @@ export const PROJECT_DATA = {
         "Unduh seluruh data transaksi, master produk, target cabang, dan petunjuk pengerjaan dalam satu file ZIP.",
       buttonLabel: "Unduh bahan proyek Excel (ZIP)",
       fileName: "project-excel.zip",
-      url: "/downloads/project-excel.zip",
+      downloadUrl: `${import.meta.env.BASE_URL}downloads/project-excel.zip`,
     },
     outputTitle: "Output Project",
     output:
@@ -131,7 +130,7 @@ export const PROJECT_DATA = {
         "Unduh brief, panduan brand, naskah konten, logo, dan ilustrasi pendukung dalam satu file ZIP.",
       buttonLabel: "Unduh bahan proyek Canva (ZIP)",
       fileName: "project-canva.zip",
-      url: "/downloads/project-canva.zip",
+      downloadUrl: `${import.meta.env.BASE_URL}downloads/project-canva.zip`,
     },
     outputTitle: "Output Project",
     output:
@@ -223,24 +222,26 @@ export const PROJECT_DATA = {
     materialsTitle: "Bahan yang perlu disiapkan",
     materials: [
       "Brief proyek, storyboard, daftar shot, dan naskah voice-over.",
-      "File subtitle awal (.srt) yang dapat disesuaikan dengan hasil rekaman.",
+      "File subtitle awal (.srt) yang dapat disesuaikan dengan hasil editing.",
       "Logo SVG dan elemen grafis pendukung untuk judul atau penutup video.",
-      "Footage produk, close-up tekstur, penggunaan produk, dan talent yang direkam sendiri. Paket ZIP menyediakan daftar shot, bukan rekaman video jadi.",
-      "Rekaman voice-over sendiri serta musik/efek suara yang dibuat sendiri atau memiliki izin penggunaan.",
+      "Tiga klip MP4 motion graphic original dan still image produk yang sudah disertakan dalam ZIP.",
+      "Musik latar original dan efek suara (SFX) yang sudah disertakan dalam ZIP.",
+      "Footage live-action tambahan dapat direkam sendiri atau diunduh dari tautan sumber video yang disertakan dalam ZIP.",
+      "Rekaman voice-over sendiri agar narasi sesuai dengan konsep video.",
       "CapCut desktop atau aplikasi seluler.",
     ],
     download: {
       eyebrow: "FILE BAHAN",
       title: "Paket produksi video GlowUp Lokal Skincare",
       description:
-        "Unduh brief, storyboard, daftar shot, naskah voice-over, subtitle awal, logo, dan elemen grafis dalam satu file ZIP. Footage perlu direkam sendiri.",
+        "Unduh brief, storyboard, daftar shot, naskah voice-over, subtitle, logo, klip MP4, musik, dan efek suara dalam satu file ZIP. Kamu juga dapat menambahkan footage live-action sendiri.",
       buttonLabel: "Unduh bahan proyek CapCut (ZIP)",
       fileName: "project-capcut.zip",
-      url: "/downloads/project-capcut.zip",
+      downloadUrl: `${import.meta.env.BASE_URL}downloads/project-capcut.zip`,
     },
     outputTitle: "Output Project",
     output:
-      "Satu video iklan vertikal berformat MP4, rasio 9:16, berdurasi sekitar 20–30 detik, dengan alur hook–isi–penutup, visual yang telah dikoreksi, teks atau caption, audio seimbang, dan CTA. Sertakan file proyek CapCut bila memungkinkan.",
+      "Satu video iklan vertikal berformat MP4, rasio 9:16, berdurasi sekitar 20-30 detik, dengan alur hook-isi-penutup, visual yang telah dikoreksi, teks atau caption, audio seimbang, dan CTA. Sertakan file proyek CapCut bila memungkinkan.",
     rubricTitle: "Rubrik penilaian mandiri",
     rubric: [
       {
