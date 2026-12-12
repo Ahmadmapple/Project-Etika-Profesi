@@ -19,7 +19,7 @@ export const QUIZ_META = {
     subtitle:
       "Menguji pemahaman persiapan file, format sel, referensi sel, dan fungsi agregasi dasar.",
     passScore: 80,
-    questionCount: 15,
+    questionCount: 10,
     sourceLessonIds: ["ex-00", "ex-01", "ex-02"],
   },
   "ex-07": {
@@ -31,7 +31,7 @@ export const QUIZ_META = {
     subtitle:
       "Menguji pemahaman IF/AND/OR, SUMIF/COUNTIF, VLOOKUP/XLOOKUP/IFERROR, pembersihan data, serta PivotTable.",
     passScore: 80,
-    questionCount: 15,
+    questionCount: 10,
     sourceLessonIds: ["ex-04", "ex-05", "ex-06", "ex-08"],
   },
   "cn-03": {
@@ -43,7 +43,7 @@ export const QUIZ_META = {
     subtitle:
       "Menguji pemahaman persiapan akun/folder, ukuran kanvas, hierarki tipografi, dan palet warna brand.",
     passScore: 80,
-    questionCount: 15,
+    questionCount: 10,
     sourceLessonIds: ["cn-00", "cn-01", "cn-02"],
   },
   "cn-07": {
@@ -55,7 +55,7 @@ export const QUIZ_META = {
     subtitle:
       "Menguji pemahaman alignment, proximity, whitespace, olah foto/frame, carousel/story, dan format ekspor.",
     passScore: 80,
-    questionCount: 15,
+    questionCount: 10,
     sourceLessonIds: ["cn-04", "cn-05", "cn-06", "cn-08"],
   },
   "cc-03": {
@@ -67,7 +67,7 @@ export const QUIZ_META = {
     subtitle:
       "Menguji pemahaman setup proyek/footage, split/trim, sinkronisasi & level audio, ekspor, serta hook–isi–penutup dan pacing.",
     passScore: 80,
-    questionCount: 15,
+    questionCount: 10,
     sourceLessonIds: ["cc-00", "cc-01", "cc-02"],
   },
   "cc-07": {
@@ -79,7 +79,7 @@ export const QUIZ_META = {
     subtitle:
       "Menguji pemahaman color correction/grading, animasi teks & keyframe, sound design, rasio 9:16/16:9, safe area, dan Auto Captions.",
     passScore: 80,
-    questionCount: 15,
+    questionCount: 10,
     sourceLessonIds: ["cc-04", "cc-05", "cc-06", "cc-08"],
   },
 };
