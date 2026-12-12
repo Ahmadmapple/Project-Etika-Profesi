@@ -65,7 +65,7 @@ function NavBar() {
   };
 
   return (
-    <nav className="w-full h-16 bg-white grid grid-cols-[auto_minmax(0,1fr)_minmax(0,110px)] sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,180px)] items-center gap-2 px-4 sm:px-6 lg:px-11 font-sans font-semibold shadow-sm">
+    <nav className="w-full bg-white flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-2 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,180px)] sm:gap-2 sm:h-16 sm:pt-0 sm:px-6 lg:px-11 font-sans font-semibold shadow-sm">
       {/* LOGO */}
       <Link to="/" className="shrink-0">
         <img
@@ -76,7 +76,7 @@ function NavBar() {
       </Link>
 
       {/* NAVIGATION MENU */}
-      <ul className="flex items-center justify-center gap-3 sm:gap-7 lg:gap-16 h-full min-w-0 whitespace-nowrap text-xs sm:text-sm">
+      <ul className="order-3 sm:order-2 basis-full sm:basis-auto flex items-center justify-center gap-3 sm:gap-7 lg:gap-16 h-9 sm:h-full min-w-0 whitespace-nowrap text-xs sm:text-sm">
         {navItems.map((item) => (
           <li key={item.name} className="h-full">
             <NavLink
@@ -97,7 +97,7 @@ function NavBar() {
       </ul>
 
       {/* USER MENU / LOGIN BUTTON */}
-      <div className="relative min-w-0 w-full max-w-27.5 sm:max-w-45 justify-self-end">
+      <div className="order-2 sm:order-3 relative min-w-0 w-full max-w-27.5 sm:max-w-45 justify-self-end">
         {loading ? (
           // Sedang memuat status autentikasi
           <div className="w-full h-8" />

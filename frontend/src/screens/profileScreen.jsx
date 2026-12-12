@@ -206,7 +206,7 @@ function ProfileScreen() {
         </section>
 
         {/* INFORMASI PROFIL */}
-        <section className="w-full min-h-33.75 rounded-2xl border border-[#B58B35] bg-linear-to-r from-[#15563E] to-[#2E8059] px-7 md:px-10 py-7 flex items-center justify-between gap-4 mb-9">
+        <section className="w-full min-h-33.75 rounded-2xl border border-[#B58B35] bg-linear-to-r from-[#15563E] to-[#2E8059] px-7 md:px-10 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-between gap-4 mb-9">
           <div>
             <p className="text-[11px] font-semibold tracking-widest text-[#F3D99B] uppercase mb-1">
               Nama Tampilan

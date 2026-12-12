@@ -85,11 +85,11 @@ function LoginScreen() {
       <img
         src={logo}
         alt="MaxSkills Logo"
-        className="mx-auto mt-5 w-32 h-auto"
+        className="mx-auto mt-14 sm:mt-5 w-32 h-auto"
       />
 
       {/* Login Card */}
-      <div className="w-full max-w-xl mx-auto mt-5 rounded-xl bg-linear-to-r from-[#A99A71] via-[#EEE4B3] to-[#B7A77C] p-0.5">
+      <div className="max-w-xl mx-4 sm:mx-auto mt-5 rounded-xl bg-linear-to-r from-[#A99A71] via-[#EEE4B3] to-[#B7A77C] p-0.5">
         <div className="rounded-[10px] bg-white px-10 py-8 shadow-md">
           <div className="w-full max-w-md mx-auto">
             {/* Logo Horizontal */}

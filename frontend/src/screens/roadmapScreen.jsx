@@ -407,16 +407,22 @@ function RoadmapScreen() {
 
               return (
                 <Fragment key={step.id}>
-                  <div className="grid grid-cols-[minmax(0,1fr)_120px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_190px_minmax(0,1fr)] items-center">
-                    <div className="pr-2 sm:pr-4 md:pr-5 flex justify-start">
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 sm:gap-0 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_190px_minmax(0,1fr)] items-center">
+                    <div
+                      className={`justify-start p-0 sm:pr-4 md:pr-5 ${
+                        !isRightSide
+                          ? "flex col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto"
+                          : "hidden sm:flex sm:justify-start sm:pr-4 md:pr-5"
+                      }`}
+                    >
                       {!isRightSide && cardContent}
                     </div>
 
                     <div
-                      className={`flex items-center ${
+                      className={`flex items-center justify-center col-start-1 row-start-1 sm:col-start-auto sm:row-start-auto ${
                         isRightSide
-                          ? "justify-end pr-2 sm:pr-3 translate-x-2"
-                          : "justify-start pl-2 sm:pl-3 -translate-x-2"
+                          ? "sm:justify-end sm:pr-3 sm:translate-x-2"
+                          : "sm:justify-start sm:pl-3 sm:-translate-x-2"
                       }`}
                     >
                       <button
@@ -443,7 +449,13 @@ function RoadmapScreen() {
                       </button>
                     </div>
 
-                    <div className="pl-2 sm:pl-4 md:pl-5 flex justify-end">
+                    <div
+                      className={`justify-start p-0 sm:pl-4 md:pl-5 ${
+                        isRightSide
+                          ? "flex col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto sm:justify-end"
+                          : "hidden sm:flex sm:justify-end sm:pl-4 md:pl-5"
+                      }`}
+                    >
                       {isRightSide && cardContent}
                     </div>
                   </div>
