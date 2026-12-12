@@ -1,3 +1,10 @@
+const video = (title, source, url) => ({
+  title,
+  source,
+  kind: "Video",
+  url,
+});
+
 const article = (title, source, url) => ({
   title,
   source,
@@ -66,6 +73,11 @@ export const LESSON_DATA = {
         "Microsoft Support",
         "https://support.microsoft.com/id-id/excel/get-started/available-number-formats-in-excel",
       ),
+      video(
+        "Excel Number Formatting",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=1903s",
+      ),
     ],
   },
 
@@ -84,6 +96,11 @@ export const LESSON_DATA = {
         "Microsoft Support",
         "https://support.microsoft.com/id-id/excel/excel-functions-by-category",
       ),
+      video(
+        "Fungsi Excel: SUM, AVERAGE, COUNT, COUNTA, MIN, dan MAX",
+        "Arpana Chaturvedi",
+        "https://www.youtube.com/watch?v=2ux17xUtenk",
+      ),
     ],
   },
 
@@ -101,6 +118,16 @@ export const LESSON_DATA = {
         "Menggunakan fungsi IF dengan AND, OR, dan NOT di Excel",
         "Microsoft Support",
         "https://support.microsoft.com/id-id/excel/using-if-with-and-or-and-not-functions-in-excel",
+      ),
+      video(
+        "Menggunakan IF, AND, dan OR di Excel",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=5186s",
+      ),
+      video(
+        "Menggunakan COUNTIFS dan SUMIFS di Excel",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=6730s",
       ),
       article(
         "Fungsi Excel menurut abjad",
@@ -130,6 +157,16 @@ export const LESSON_DATA = {
         "Microsoft Support",
         "https://support.microsoft.com/id-id/excel/functions/xlookup-function",
       ),
+      video(
+        "Cara Menggunakan Rumus VLOOKUP dan HLOOKUP di Excel",
+        "Asep Assafah",
+        "https://www.youtube.com/watch?v=Y8YbjDHrzHc",
+      ),
+      video(
+        "Tutorial XLOOKUP di Excel",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=6194s",
+      ),
     ],
   },
 
@@ -153,6 +190,16 @@ export const LESSON_DATA = {
         "Microsoft Support",
         "https://support.microsoft.com/id-id/excel/get-started/create-a-drop-down-list",
       ),
+      video(
+        "Membersihkan Spasi Berlebih dengan TRIM",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=341s",
+      ),
+      video(
+        "Menghapus Data Duplikat di Excel",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=2305s",
+      ),
     ],
   },
 
@@ -175,6 +222,11 @@ export const LESSON_DATA = {
         "Menggunakan pemformatan bersyarat untuk menyorot informasi di Excel",
         "Microsoft Support",
         "https://support.microsoft.com/id-id/excel/use-conditional-formatting-to-highlight-information-in-excel",
+      ),
+      video(
+        "Membuat dan Menggunakan PivotTable di Excel",
+        "Short and Clear Excel",
+        "https://www.youtube.com/watch?v=yDe6ljZR5A4&t=3940s",
       ),
     ],
   },
@@ -230,6 +282,11 @@ export const LESSON_DATA = {
         "Pusat Bantuan Canva",
         "https://www.canva.com/id_id/help/format-text/",
       ),
+      video(
+        "Contrast dalam Desain Grafis: Warna dan Tipografi",
+        "Design with Canva",
+        "https://www.youtube.com/watch?v=FLWImJ3vovM&t=492s",
+      ),
     ],
   },
 
@@ -253,6 +310,11 @@ export const LESSON_DATA = {
         "Pusat Bantuan Canva",
         "https://www.canva.com/id_id/help/color-palettes/",
       ),
+      video(
+        "Mengenal Kontras Warna dalam Desain Canva",
+        "Design with Canva",
+        "https://www.youtube.com/watch?v=FLWImJ3vovM&t=239s",
+      ),
     ],
   },
 
@@ -270,6 +332,11 @@ export const LESSON_DATA = {
         "Belajar desain grafis: 25 tips untuk pemula",
         "Canva",
         "https://www.canva.com/id_id/belajar/25-tips-desain-grafis-yang-epik-untuk-non-desainer/",
+      ),
+      video(
+        "Dasar-Dasar Membuat Desain Grafis Menggunakan Canva",
+        "Rutsri Pian",
+        "https://www.youtube.com/watch?v=ML-ZEhghD2s",
       ),
     ],
   },
@@ -316,6 +383,11 @@ export const LESSON_DATA = {
         "Membuat cerita Instagram yang keren",
         "Canva Design School",
         "https://www.canva.com/id_id/design-school/lessons/create-standout-instagram-stories/",
+      ),
+      video(
+        "Create Instagram Carousels in Canva",
+        "Design with May",
+        "https://www.youtube.com/watch?v=bIL3F-M7nZk",
       ),
     ],
   },
@@ -367,6 +439,11 @@ export const LESSON_DATA = {
         "CapCut",
         "https://www.capcut.com/id-id/resource/capcut-tutorial-for-beginners",
       ),
+      video(
+        "Tutorial CapCut untuk Pemula: Panduan Lengkap Editing Video",
+        "Metics Media",
+        "https://www.youtube.com/watch?v=_MUtG5YcEKU",
+      ),
     ],
   },
 
@@ -389,6 +466,11 @@ export const LESSON_DATA = {
         "Panduan CapCut: Ekstrak audio dari video di Web, PC, dan aplikasi",
         "CapCut",
         "https://www.capcut.com/id-id/resource/extract-audio-from-video-online",
+      ),
+      video(
+        "Mengatur Waveform dan Audio di CapCut",
+        "Metics Media",
+        "https://www.youtube.com/watch?v=_MUtG5YcEKU&t=1975s",
       ),
     ],
   },
@@ -426,6 +508,11 @@ export const LESSON_DATA = {
         "CapCut",
         "https://www.capcut.com/id-id/resource/capcut-color-grading",
       ),
+      video(
+        "Color Grading dan Koreksi Warna di CapCut",
+        "Joey Edits",
+        "https://www.youtube.com/watch?v=emp1iL8TRJg&t=780s",
+      ),
     ],
   },
 
@@ -449,6 +536,11 @@ export const LESSON_DATA = {
         "CapCut",
         "https://www.capcut.com/id-id/resource/text-animation-online",
       ),
+      video(
+        "Membuat Gerakan dengan Keyframe di CapCut",
+        "Joey Edits",
+        "https://www.youtube.com/watch?v=emp1iL8TRJg&t=448s",
+      ),
     ],
   },
 
@@ -466,6 +558,11 @@ export const LESSON_DATA = {
         "Cara menambahkan atau mengganti narasi, musik, dan efek suara di CapCut",
         "CapCut",
         "https://www.capcut.com/id-id/resource/how-to-add-or-replace-voiceovers-music-and-sound-effects-in-capcut",
+      ),
+      video(
+        "Menambahkan Musik dan Sound Effect di CapCut",
+        "Joey Edits",
+        "https://www.youtube.com/watch?v=emp1iL8TRJg&t=691s",
       ),
     ],
   },
@@ -489,6 +586,16 @@ export const LESSON_DATA = {
         "Bagaimana cara mengenali subtitle di CapCut?",
         "Pusat Bantuan CapCut",
         "https://www.capcut.com/id-id/help/how-to-recognise-subtitles",
+      ),
+      video(
+        "Membuat Auto Captions di CapCut",
+        "Metics Media",
+        "https://www.youtube.com/watch?v=_MUtG5YcEKU&t=3015s",
+      ),
+      video(
+        "Mengatur Ekspor Video di CapCut",
+        "Metics Media",
+        "https://www.youtube.com/watch?v=_MUtG5YcEKU&t=3986s",
       ),
     ],
   },

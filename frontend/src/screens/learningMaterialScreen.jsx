@@ -7,6 +7,7 @@ import {
   ExternalLink,
   CheckCircle2,
   Clock,
+  PlayCircle,
 } from "lucide-react";
 
 import NavBar from "../components/navbar";
@@ -425,7 +426,13 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
                     }`}
                   >
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#EEF5F0] text-[#214F3C]">
-                      <BookOpen size={25} />
+                      {resource.kind === "Video" ? (
+                        <PlayCircle size={25} />
+                      ) : resource.kind === "Artikel" ? (
+                        <BookOpen size={25} />
+                      ) : (
+                        <ExternalLink size={25} />
+                      )}
                     </div>
 
                     <div className="min-w-0 flex-1">
