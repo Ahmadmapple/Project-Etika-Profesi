@@ -170,7 +170,7 @@ function BeforeQuiz({
         ) : (
           /* TABEL RIWAYAT */
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-sm text-left">
+            <table className="w-full min-w-155 text-sm text-left">
               <thead>
                 <tr className="border-b border-[#E5EAE6] text-[#6C7470]">
                   <th className="py-3 pr-4 font-semibold">
