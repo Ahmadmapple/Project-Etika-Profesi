@@ -401,12 +401,6 @@ function RoadmapScreen() {
                       <span>{isLocked ? "Terkunci" : step.actionLabel}</span>
                       {isLocked ? null : <ArrowRight size={13} />}
                     </button>
-
-                    {isDone && (
-                      <span className="text-[10px] font-semibold text-[#237A46]">
-                        ✓ Selesai
-                      </span>
-                    )}
                   </div>
                 </div>
               );

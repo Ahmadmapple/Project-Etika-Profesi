@@ -82,6 +82,43 @@ async function getFunctionErrorMessage(error, data) {
   return error?.message || "Terjadi kesalahan. Silakan coba lagi.";
 }
 
+async function fetchAttemptHistory(quizCode) {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError) throw authError;
+
+  if (!user) {
+    throw new Error("Pengguna belum login.");
+  }
+
+  const { data, error } = await supabase
+    .from("quiz_attempts")
+    .select(
+      `
+        id,
+        attempt_number,
+        score,
+        max_score,
+        total_correct,
+        total_questions,
+        is_passed,
+        status,
+        completed_at
+      `,
+    )
+    .eq("user_id", user.id)
+    .eq("quiz_code", quizCode)
+    .eq("status", "completed")
+    .order("attempt_number", { ascending: false });
+
+  if (error) throw error;
+
+  return data ?? [];
+}
+
 // ==========================================
 // KOMPONEN UTAMA
 // ==========================================
@@ -114,17 +151,26 @@ function QuizContent({ skillId, resolvedQuizId }) {
   const durationMinutes = Number(meta.durationMinutes) || 15;
   const durationSeconds = durationMinutes * 60;
 
-  // State tampilan
+  // ==========================================
+  // STATE TAMPILAN
+  // ==========================================
+
   const [phase, setPhase] = useState("before");
   const [showExitConfirm, setShowExitConfirm] = useState(false);
 
-  // State pengerjaan kuis
+  // ==========================================
+  // STATE PENGERJAAN KUIS
+  // ==========================================
+
   const [questions, setQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(durationSeconds);
 
-  // State attempt dan proses server
+  // ==========================================
+  // STATE ATTEMPT DAN PROSES SERVER
+  // ==========================================
+
   const [attemptId, setAttemptId] = useState(null);
   const [quizDeadline, setQuizDeadline] = useState(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -132,14 +178,64 @@ function QuizContent({ skillId, resolvedQuizId }) {
   const [startError, setStartError] = useState("");
   const [submitError, setSubmitError] = useState("");
 
-  // State hasil kuis
+  // ==========================================
+  // STATE RIWAYAT PERCOBAAN
+  // ==========================================
+
+  const [attemptHistory, setAttemptHistory] = useState({
+    quizCode: null,
+    attempts: [],
+    loading: true,
+    error: "",
+  });
+
+  // ==========================================
+  // STATE HASIL KUIS
+  // ==========================================
+
   const [result, setResult] = useState(null);
   const [showReview, setShowReview] = useState(false);
   const [showWeakMaterials, setShowWeakMaterials] = useState(false);
 
-  // Mencegah pengiriman ganda
+  // Mencegah pengiriman ganda.
   const hasSubmittedRef = useRef(false);
   const isStartingRef = useRef(false);
+
+  // ==========================================
+  // MEMUAT RIWAYAT PERCOBAAN
+  // ==========================================
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchAttemptHistory(resolvedQuizId)
+      .then((attempts) => {
+        if (cancelled) return;
+
+        setAttemptHistory({
+          quizCode: resolvedQuizId,
+          attempts,
+          loading: false,
+          error: "",
+        });
+      })
+      .catch((error) => {
+        console.error("Gagal memuat riwayat percobaan:", error);
+
+        if (cancelled) return;
+
+        setAttemptHistory({
+          quizCode: resolvedQuizId,
+          attempts: [],
+          loading: false,
+          error: "Riwayat percobaan gagal dimuat.",
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedQuizId]);
 
   // ==========================================
   // MEMULAI KUIS
@@ -314,6 +410,7 @@ function QuizContent({ skillId, resolvedQuizId }) {
       setResult(quizResult);
       setShowReview(false);
       setShowWeakMaterials(false);
+
       setPhase("after");
     } catch (error) {
       console.error("Submit quiz error:", error);
@@ -343,8 +440,6 @@ function QuizContent({ skillId, resolvedQuizId }) {
       setTimeLeft(remaining);
 
       // Otomatis kumpulkan ketika waktu habis.
-      // Dipanggil dari callback interval, bukan langsung
-      // dari body useEffect.
       if (remaining <= 0) {
         handleSubmitQuiz();
       }
@@ -482,6 +577,20 @@ function QuizContent({ skillId, resolvedQuizId }) {
               durationMinutes={durationMinutes}
               isStarting={isStarting}
               onStart={handleStartQuiz}
+              previousAttempts={
+                attemptHistory.quizCode === resolvedQuizId
+                  ? attemptHistory.attempts
+                  : []
+              }
+              attemptsLoading={
+                attemptHistory.quizCode !== resolvedQuizId ||
+                attemptHistory.loading
+              }
+              attemptsError={
+                attemptHistory.quizCode === resolvedQuizId
+                  ? attemptHistory.error
+                  : ""
+              }
             />
           </>
         )}
@@ -542,7 +651,7 @@ function QuizContent({ skillId, resolvedQuizId }) {
               <button
                 type="button"
                 onClick={() => setShowExitConfirm(false)}
-                className="rounded-lg border border-[#DCE5DF] px-4 py-2.5 text-sm font-semibold text-[#214F3C] hover:bg-[#F5F8F6]"
+                className="rounded-lg border border-[#DCE5DF] px-4 py-2.5 text-sm font-semibold text-[#214F3C] hover:bg-[#F5F8F6] cursor-pointer"
               >
                 Lanjutkan kuis
               </button>
@@ -550,7 +659,7 @@ function QuizContent({ skillId, resolvedQuizId }) {
               <button
                 type="button"
                 onClick={handleConfirmExit}
-                className="rounded-lg bg-[#C43C3C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#A92F2F]"
+                className="rounded-lg bg-[#C43C3C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#A92F2F] cursor-pointer"
               >
                 Keluar
               </button>
