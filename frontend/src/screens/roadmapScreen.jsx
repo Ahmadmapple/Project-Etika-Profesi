@@ -136,14 +136,16 @@ function RoadmapScreen() {
               {currentSkill.subtitle}
             </p>
 
-            <div className="w-64 md:w-72 mx-auto pt-3 space-y-2">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-[#65766C]">
+            <div className="w-full max-w-sm md:max-w-md mx-auto pt-4 space-y-3">
+              <div className="flex items-center justify-between text-xs md:text-sm font-semibold text-[#65766C]">
                 <span>Progress belajar</span>
 
-                <span className="text-[#216A4C]">{progressPercent}%</span>
+                <span className="text-sm md:text-base text-[#216A4C]">
+                  {progressPercent}%
+                </span>
               </div>
 
-              <div className="w-full h-2 bg-[#DCE8E1] rounded-full overflow-hidden">
+              <div className="w-full h-3 md:h-3.5 bg-[#DCE8E1] rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#216A4C] rounded-full transition-all duration-500"
                   style={{
@@ -152,7 +154,7 @@ function RoadmapScreen() {
                 />
               </div>
 
-              <p className="text-[10px] text-[#84938A]">
+              <p className="text-xs md:text-sm text-[#84938A]">
                 {completedIds.length} / {totalSteps} tahapan selesai
               </p>
             </div>

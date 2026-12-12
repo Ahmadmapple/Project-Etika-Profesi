@@ -20,6 +20,7 @@ function getWeakMaterialResult(result, skillData) {
 
   const groupedMaterials = new Map();
   const mappedQuestionIds = new Set();
+
   const steps = skillData?.steps ?? [];
 
   wrongItems.forEach((item) => {
@@ -28,9 +29,12 @@ function getWeakMaterialResult(result, skillData) {
       ...(item.relatedStepId ? [item.relatedStepId] : []),
     ];
 
-    [...new Set(relatedIds)].forEach((stepId) => {
+    const uniqueRelatedIds = [...new Set(relatedIds)];
+
+    uniqueRelatedIds.forEach((stepId) => {
       const step = steps.find((step) => step.id === stepId);
 
+      // Abaikan tahap kuis dan project akhir
       if (!step || step.isQuiz || step.isFinal) return;
 
       mappedQuestionIds.add(item.questionId);
@@ -48,6 +52,7 @@ function getWeakMaterialResult(result, skillData) {
     });
   });
 
+  // Mengikuti urutan tahap pada roadmap
   const materials = steps
     .filter((step) => groupedMaterials.has(step.id))
     .map((step) => groupedMaterials.get(step.id));

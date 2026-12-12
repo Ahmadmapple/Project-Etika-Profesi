@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
@@ -11,8 +10,17 @@ import {
 } from "lucide-react";
 
 import NavBar from "../components/navbar";
+import { useAuthUser } from "../hooks/useAuthUser";
+import { supabase } from "../lib/supabase";
+
 import { ROADMAP_BY_SKILL } from "../data/roadmapData";
 import { LESSON_DATA } from "../data/lessonData";
+function getCurrentTimestamp() {
+  return Date.now();
+}
+// ==========================================
+// KOMPONEN UTAMA
+// ==========================================
 
 function LearningMaterialScreen({ onComplete }) {
   const { skillId, stepId } = useParams();
@@ -27,8 +35,15 @@ function LearningMaterialScreen({ onComplete }) {
   );
 }
 
+// ==========================================
+// KONTEN MATERI
+// ==========================================
+
 function LearningMaterialContent({ skillId, stepId, onComplete }) {
   const navigate = useNavigate();
+
+  const { user, loading: authLoading } = useAuthUser();
+  const userId = user?.id;
 
   const skill = ROADMAP_BY_SKILL[skillId];
   const currentIndex =
@@ -38,84 +53,240 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
   const material = LESSON_DATA[stepId];
   const resources = material?.resources ?? [];
 
-  // Menyimpan daftar link yang sudah dibuka
+  // ==========================================
+  // STATE PROGRESS DATABASE
+  // ==========================================
+
+  const [progressLoading, setProgressLoading] = useState(true);
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const [progressError, setProgressError] = useState("");
+
   const [openedResourceUrls, setOpenedResourceUrls] = useState([]);
-
-  // Waktu saat semua link sudah dibuka
-  const [unlockAt, setUnlockAt] = useState(null);
-
-  // Hitung mundur 60 detik
+  const [timerStartedAt, setTimerStartedAt] = useState(null);
   const [remainingSeconds, setRemainingSeconds] = useState(60);
 
-  // Timer dimulai setelah seluruh link dibuka
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [completedAt, setCompletedAt] = useState(null);
+
+  // ==========================================
+  // MEMUAT PROGRESS DARI SUPABASE
+  // ==========================================
+
   useEffect(() => {
-    if (!unlockAt) return;
+    if (authLoading || !userId) return;
+
+    let cancelled = false;
+
+    async function loadProgress() {
+      const { data, error } = await supabase
+        .from("user_stage_progress")
+        .select("opened_resource_urls, timer_started_at, status, completed_at")
+        .eq("user_id", userId)
+        .eq("skill_slug", skillId)
+        .eq("stage_code", stepId)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("Gagal memuat progress materi:", error);
+
+        setProgressError(
+          "Progress materi gagal dimuat. Silakan muat ulang halaman.",
+        );
+        setProgressLoading(false);
+        return;
+      }
+
+      const savedUrls = Array.isArray(data?.opened_resource_urls)
+        ? data.opened_resource_urls
+        : [];
+
+      const savedTimer = data?.timer_started_at
+        ? new Date(data.timer_started_at).getTime()
+        : null;
+
+      setOpenedResourceUrls(savedUrls);
+      setTimerStartedAt(Number.isFinite(savedTimer) ? savedTimer : null);
+
+      setIsCompleted(data?.status === "completed");
+      setCompletedAt(data?.completed_at || null);
+
+      setProgressLoaded(true);
+      setProgressLoading(false);
+    }
+
+    loadProgress();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, userId, skillId, stepId]);
+
+  // ==========================================
+  // MENYIMPAN PROGRESS KE SUPABASE
+  // ==========================================
+
+  const saveMaterialProgress = async ({
+    openedUrls = openedResourceUrls,
+    nextTimerStartedAt = timerStartedAt,
+    status = isCompleted ? "completed" : "in_progress",
+    nextCompletedAt = completedAt,
+  } = {}) => {
+    if (!userId || !progressLoaded) {
+      throw new Error("Progress pengguna belum siap disimpan.");
+    }
+
+    const { error } = await supabase.from("user_stage_progress").upsert(
+      {
+        user_id: userId,
+        skill_slug: skillId,
+        stage_code: stepId,
+
+        opened_resource_urls: openedUrls,
+
+        timer_started_at: nextTimerStartedAt
+          ? new Date(nextTimerStartedAt).toISOString()
+          : null,
+
+        status,
+        completed_at: nextCompletedAt,
+        updated_at: new Date().toISOString(),
+      },
+      {
+        onConflict: "user_id,skill_slug,stage_code",
+      },
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    setProgressError("");
+  };
+
+  // ==========================================
+  // MEMASTIKAN LINK SUDAH DIBUKA
+  // ==========================================
+
+  const openedResourceCount = resources.filter((resource) =>
+    openedResourceUrls.includes(resource.url),
+  ).length;
+
+  const allResourcesOpened =
+    resources.length > 0 && openedResourceCount === resources.length;
+
+  // ==========================================
+  // TIMER BELAJAR
+  // ==========================================
+
+  useEffect(() => {
+    if (!timerStartedAt) return;
 
     const updateCountdown = () => {
       const secondsLeft = Math.max(
         0,
-        Math.ceil((unlockAt - Date.now()) / 1000),
+        Math.ceil((timerStartedAt + 60_000 - Date.now()) / 1000),
       );
 
       setRemainingSeconds(secondsLeft);
     };
 
-    updateCountdown();
-
+    const timeoutId = window.setTimeout(updateCountdown, 0);
     const intervalId = window.setInterval(updateCountdown, 1000);
 
-    return () => window.clearInterval(intervalId);
-  }, [unlockAt]);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.clearInterval(intervalId);
+    };
+  }, [timerStartedAt]);
 
-  // Memastikan seluruh link sudah dibuka
-  const allResourcesOpened =
-    resources.length > 0 &&
-    resources.every((resource) =>
-      openedResourceUrls.includes(resource.url),
-    );
-
-  // Tombol hanya aktif setelah semua link dibuka dan timer selesai
+  // Tombol aktif jika materi sudah selesai atau seluruh syarat terpenuhi
   const canContinue =
-    allResourcesOpened && remainingSeconds === 0;
+    isCompleted || (allResourcesOpened && remainingSeconds === 0);
 
-  // Format waktu menjadi MM:SS
-  const formattedTime = `${String(
-    Math.floor(remainingSeconds / 60),
-  ).padStart(2, "0")}:${String(remainingSeconds % 60).padStart(2, "0")}`;
+  const formattedTime = `${String(Math.floor(remainingSeconds / 60)).padStart(
+    2,
+    "0",
+  )}:${String(remainingSeconds % 60).padStart(2, "0")}`;
 
-  // Mencatat link yang dibuka pengguna
-  const handleResourceOpen = (url) => {
-    const nextOpenedUrls = [
-      ...new Set([...openedResourceUrls, url]),
-    ];
+  // ==========================================
+  // MEMBUKA LINK MATERI
+  // ==========================================
+
+  const handleResourceOpen = async (url) => {
+    if (!progressLoaded || progressLoading) return;
+
+    const nextOpenedUrls = [...new Set([...openedResourceUrls, url])];
+
+    const nextAllOpened =
+      resources.length > 0 &&
+      resources.every((resource) => nextOpenedUrls.includes(resource.url));
+
+    // Timer dimulai ketika link terakhir dibuka
+    const nextTimerStartedAt = nextAllOpened
+      ? (timerStartedAt ?? getCurrentTimestamp())
+      : timerStartedAt;
 
     setOpenedResourceUrls(nextOpenedUrls);
 
-    // Jika semua link sudah dibuka, mulai timer 60 detik
-    const allOpened = resources.every((resource) =>
-      nextOpenedUrls.includes(resource.url),
-    );
+    if (nextAllOpened && !timerStartedAt) {
+      setTimerStartedAt(nextTimerStartedAt);
+    }
 
-    if (allOpened && resources.length > 0) {
-      setUnlockAt((currentUnlockAt) =>
-        currentUnlockAt ?? Date.now() + 60_000,
+    try {
+      await saveMaterialProgress({
+        openedUrls: nextOpenedUrls,
+        nextTimerStartedAt,
+      });
+    } catch (error) {
+      console.error("Gagal menyimpan progress materi:", error);
+
+      setProgressError(
+        "Gagal menyimpan progress. Periksa koneksi internet dan coba lagi.",
       );
     }
   };
 
-  // Melanjutkan setelah persyaratan terpenuhi
+  // ==========================================
+  // MENYELESAIKAN MATERI
+  // ==========================================
+
   const handleContinue = async () => {
-    if (!canContinue) return;
+    if (!canContinue || !progressLoaded) return;
 
-    if (onComplete) {
-      await onComplete({
-        skillId,
-        stepId: currentStep.id,
+    const completionTime = completedAt || new Date().toISOString();
+
+    try {
+      await saveMaterialProgress({
+        openedUrls: openedResourceUrls,
+        nextTimerStartedAt: timerStartedAt,
+        status: "completed",
+        nextCompletedAt: completionTime,
       });
-    }
 
-    navigate(`/roadmap/${skillId}`);
+      setIsCompleted(true);
+      setCompletedAt(completionTime);
+
+      // Callback untuk komponen induk jika digunakan
+      if (onComplete) {
+        await onComplete({
+          skillId,
+          stepId: currentStep.id,
+        });
+      }
+
+      navigate(`/roadmap/${skillId}`);
+    } catch (error) {
+      console.error("Gagal menyelesaikan materi:", error);
+
+      setProgressError("Progress gagal disimpan. Silakan coba kembali.");
+    }
   };
+
+  // ==========================================
+  // VALIDASI DATA
+  // ==========================================
 
   if (
     !skill ||
@@ -124,13 +295,24 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
     currentStep.isFinal ||
     !material
   ) {
+    return <Navigate to={skill ? `/roadmap/${skillId}` : "/"} replace />;
+  }
+
+  // ==========================================
+  // LOADING
+  // ==========================================
+
+  if (authLoading || progressLoading) {
     return (
-      <Navigate
-        to={skill ? `/roadmap/${skillId}` : "/"}
-        replace
-      />
+      <div className="min-h-screen bg-linear-41 from-white to-gray-300 flex items-center justify-center font-sans">
+        <p className="text-sm text-[#6C7470]">Memuat progress belajar...</p>
+      </div>
     );
   }
+
+  // ==========================================
+  // TAMPILAN
+  // ==========================================
 
   return (
     <div className="min-h-screen w-full bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
@@ -161,8 +343,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
         </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.92fr)] gap-6 items-start">
-
-          {/* KOLOM KIRI: RINGKASAN MATERI */}
+          {/* KOLOM KIRI */}
           <section className="rounded-xl border border-[#E4E8E5] bg-white p-6 md:p-8 shadow-[0_5px_18px_rgba(0,0,0,0.08)]">
             <h2 className="text-xl font-semibold text-[#1E2923]">
               Ringkasan materi
@@ -173,15 +354,11 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
             </p>
 
             {material.paragraphs?.map((paragraph, index) => (
-              <p
-                key={index}
-                className="mt-5 text-sm leading-7 text-[#6C7470]"
-              >
+              <p key={index} className="mt-5 text-sm leading-7 text-[#6C7470]">
                 {paragraph}
               </p>
             ))}
 
-            {/* TARGET PRAKTIK */}
             <div className="mt-6 rounded-r-lg border-l-[3px] border-[#D2A83F] bg-[#FBF7E9] px-4 py-4">
               <h3 className="text-sm font-semibold text-[#26342D]">
                 Target praktik
@@ -193,7 +370,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
             </div>
           </section>
 
-          {/* KOLOM KANAN: LINK MATERI */}
+          {/* KOLOM KANAN */}
           <section className="rounded-xl border border-[#E4E8E5] bg-white p-6 md:p-8 shadow-[0_5px_18px_rgba(0,0,0,0.08)]">
             <p className="text-[11px] font-semibold tracking-widest text-[#B58B35]">
               MATERI BELAJAR
@@ -211,7 +388,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
                 </span>
 
                 <span className="text-xs font-bold text-[#214F3C]">
-                  {openedResourceUrls.length} / {resources.length}
+                  {openedResourceCount} / {resources.length}
                 </span>
               </div>
 
@@ -221,9 +398,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
                   style={{
                     width: `${
                       resources.length
-                        ? (openedResourceUrls.length /
-                            resources.length) *
-                          100
+                        ? (openedResourceCount / resources.length) * 100
                         : 0
                     }%`,
                   }}
@@ -234,9 +409,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
             {/* DAFTAR LINK */}
             <div className="mt-4 flex flex-col gap-3">
               {resources.map((resource) => {
-                const isOpened = openedResourceUrls.includes(
-                  resource.url,
-                );
+                const isOpened = openedResourceUrls.includes(resource.url);
 
                 return (
                   <a
@@ -244,9 +417,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() =>
-                      handleResourceOpen(resource.url)
-                    }
+                    onClick={() => handleResourceOpen(resource.url)}
                     className={`group flex min-h-28 items-center gap-4 rounded-lg border p-4 transition-colors ${
                       isOpened
                         ? "border-[#B7D5C4] bg-[#F5FAF6]"
@@ -294,15 +465,29 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
               }`}
               aria-live="polite"
             >
-              {!allResourcesOpened ? (
+              {isCompleted ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={17} className="text-[#28714D]" />
+
+                    <p className="text-sm font-semibold text-[#28714D]">
+                      Materi sudah diselesaikan
+                    </p>
+                  </div>
+
+                  <p className="mt-1 text-xs text-[#6C7470]">
+                    Progres materi ini telah tersimpan di akunmu.
+                  </p>
+                </>
+              ) : !allResourcesOpened ? (
                 <>
                   <p className="text-sm font-semibold text-[#26342D]">
                     Buka semua materi terlebih dahulu
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-[#6C7470]">
-                    Buka seluruh tautan di atas. Setelah tautan terakhir
-                    dibuka, waktu belajar minimal 1 menit akan dimulai.
+                    Buka seluruh tautan di atas. Setelah tautan terakhir dibuka,
+                    waktu belajar minimal 1 menit akan dimulai.
                   </p>
                 </>
               ) : remainingSeconds > 0 ? (
@@ -320,59 +505,58 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
                   </p>
 
                   <p className="mt-1 text-xs leading-5 text-[#6C7470]">
-                    Semua tautan sudah dibuka. Silakan pelajari
-                    materi sebelum melanjutkan.
+                    Semua tautan sudah dibuka. Silakan pelajari materi sebelum
+                    melanjutkan.
                   </p>
                 </>
               ) : (
                 <>
                   <div className="flex items-center gap-2">
-                    <CheckCircle2
-                      size={17}
-                      className="text-[#28714D]"
-                    />
+                    <CheckCircle2 size={17} className="text-[#28714D]" />
 
                     <p className="text-sm font-semibold text-[#28714D]">
-                      Materi selesai dipelajari
+                      Waktu belajar telah terpenuhi
                     </p>
                   </div>
 
                   <p className="mt-1 text-xs text-[#6C7470]">
-                    Semua tautan telah dibuka dan waktu membaca
-                    minimal telah terpenuhi.
+                    Kamu sudah dapat menandai materi ini selesai.
                   </p>
                 </>
               )}
             </div>
 
-            {/* TOMBOL LANJUT */}
+            {/* PESAN ERROR */}
+            {progressError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs leading-5 text-red-700"
+              >
+                {progressError}
+              </div>
+            )}
+
+            {/* TOMBOL SELESAI */}
             <button
               type="button"
               onClick={handleContinue}
-              disabled={!canContinue}
+              disabled={!canContinue || !progressLoaded}
               className={`mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all ${
-                canContinue
+                canContinue && progressLoaded
                   ? "bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] cursor-pointer"
                   : "bg-gray-300 cursor-not-allowed"
               }`}
             >
-              {canContinue
-                ? onComplete
+              {isCompleted
+                ? "Kembali ke roadmap"
+                : canContinue
                   ? "Tandai selesai & lanjut"
-                  : "Kembali ke roadmap"
-                : !allResourcesOpened
-                  ? `Buka semua materi (${openedResourceUrls.length}/${resources.length})`
-                  : `Tunggu ${formattedTime}`}
-              
+                  : !allResourcesOpened
+                    ? `Buka semua materi (${openedResourceCount}/${resources.length})`
+                    : `Tunggu ${formattedTime}`}
+
               {canContinue && <ArrowRight size={16} />}
             </button>
-
-            {!onComplete && canContinue && (
-              <p className="mt-2 text-xs leading-5 text-[#8A948E]">
-                Status selesai belum disimpan. Tombol ini hanya
-                digunakan untuk kembali ke roadmap.
-              </p>
-            )}
           </section>
         </div>
       </main>
