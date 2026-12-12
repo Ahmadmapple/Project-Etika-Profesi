@@ -1,9 +1,4 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 
 function ActiveQuiz({
   questions,
@@ -14,6 +9,8 @@ function ActiveQuiz({
   progressPercent,
   timeLeft,
   formatTime,
+  isSubmitting,
+  submitError,
   onSelectOption,
   onPrevious,
   onNext,
@@ -21,6 +18,7 @@ function ActiveQuiz({
   onSubmit,
 }) {
   if (!activeQuestion) return null;
+  const allAnswered = answeredCount === questions.length;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.92fr)] gap-6 items-start">
@@ -30,9 +28,7 @@ function ActiveQuiz({
             Pertanyaan {currentIdx + 1} dari {questions.length}
           </span>
 
-          <strong className="text-[#214F3C]">
-            {answeredCount} terjawab
-          </strong>
+          <strong className="text-[#214F3C]">{answeredCount} terjawab</strong>
         </div>
 
         <div className="mt-3 w-full h-1.5 bg-[#E5ECE7] rounded-full overflow-hidden">
@@ -48,13 +44,14 @@ function ActiveQuiz({
 
         <div className="mt-6 space-y-3">
           {activeQuestion.options.map((option, idx) => {
-            const selected = answers[activeQuestion.id] === idx;
+            const optionId = activeQuestion.optionIds[idx];
+            const selected = answers[activeQuestion.id] === optionId;
 
             return (
               <button
-                key={idx}
+                key={optionId}
                 type="button"
-                onClick={() => onSelectOption(activeQuestion.id, idx)}
+                onClick={() => onSelectOption(activeQuestion.id, optionId)}
                 className={`w-full min-h-12 text-left px-3 py-3 rounded-lg border text-sm flex items-start gap-3 transition-colors cursor-pointer ${
                   selected
                     ? "border-[#216A4C] bg-[#ECF6F0] font-semibold text-[#214F3C] ring-1 ring-[#216A4C]"
@@ -77,6 +74,15 @@ function ActiveQuiz({
           })}
         </div>
 
+        {submitError && (
+          <p
+            role="alert"
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+          >
+            {submitError}
+          </p>
+        )}
+
         <div className="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-[#EEF2F0]">
           <button
             type="button"
@@ -88,25 +94,15 @@ function ActiveQuiz({
             Sebelumnya
           </button>
 
-          {currentIdx < questions.length - 1 ? (
-            <button
-              type="button"
-              onClick={onNext}
-              className="px-5 py-2.5 rounded-lg bg-[#C79D45] hover:bg-[#B28A37] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
-            >
-              Selanjutnya
-              <ArrowRight size={14} className="inline ml-1" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onSubmit}
-              className="px-5 py-2.5 rounded-lg bg-[#C79D45] hover:bg-[#B28A37] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
-            >
-              Selesai kuis
-              <CheckCircle2 size={14} className="inline ml-1" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={currentIdx === questions.length - 1 || isSubmitting}
+            className="px-5 py-2.5 rounded-lg bg-[#C79D45] hover:bg-[#B28A37] text-white text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Selanjutnya
+            <ArrowRight size={14} className="inline ml-1" />
+          </button>
         </div>
       </section>
 
@@ -136,7 +132,7 @@ function ActiveQuiz({
 
         <div className="mt-4 grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2">
           {questions.map((item, idx) => {
-            const isAnswered = typeof answers[item.id] === "number";
+            const isAnswered = typeof answers[item.id] === "string";
             const isCurrent = idx === currentIdx;
 
             return (
@@ -178,9 +174,14 @@ function ActiveQuiz({
         <button
           type="button"
           onClick={onSubmit}
-          className="mt-5 w-full py-3 px-4 rounded-lg bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] text-white text-sm font-semibold transition cursor-pointer"
+          disabled={!allAnswered || isSubmitting}
+          className="mt-5 w-full py-3 px-4 rounded-lg bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] text-white text-sm font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Kumpulkan jawaban
+          {isSubmitting
+            ? "Mengumpulkan..."
+            : allAnswered
+              ? "Kumpulkan jawaban"
+              : `Jawab semua soal (${answeredCount}/${questions.length})`}
         </button>
       </aside>
     </div>

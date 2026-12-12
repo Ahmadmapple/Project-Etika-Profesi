@@ -1,9 +1,4 @@
-import {
-  ArrowRight,
-  RotateCcw,
-  ChevronDown,
-  BookOpen,
-} from "lucide-react";
+import { ArrowRight, RotateCcw, ChevronDown, BookOpen } from "lucide-react";
 
 function QuizResult({
   result,
@@ -34,9 +29,7 @@ function QuizResult({
         </span>
 
         <h2 className="mt-4 text-xl md:text-2xl font-semibold text-[#1E2923]">
-          {result.passed
-            ? "Selamat, kamu berhasil!"
-            : "Kamu bisa mencoba lagi"}
+          {result.passed ? "Selamat, kamu berhasil!" : "Kamu bisa mencoba lagi"}
         </h2>
 
         <p className="mt-3 text-sm leading-6 text-[#6C7470]">
@@ -100,9 +93,7 @@ function QuizResult({
 
                       <span
                         className={`shrink-0 text-[10px] font-semibold ${
-                          item.isCorrect
-                            ? "text-[#28714D]"
-                            : "text-[#C43C3C]"
+                          item.isCorrect ? "text-[#28714D]" : "text-[#C43C3C]"
                         }`}
                       >
                         {item.isCorrect ? "Benar" : "Salah"}
@@ -117,7 +108,7 @@ function QuizResult({
                     </p>
 
                     <p className="mt-1 text-[#28714D] text-xs leading-5 font-medium">
-                      Jawaban benar: {item.options[item.answerIndex]}
+                      Jawaban benar: {item.options[item.correctIndex]}
                     </p>
 
                     {item.explanation && (
@@ -141,7 +132,6 @@ function QuizResult({
               <span className="flex items-center gap-2">
                 <BookOpen size={15} />
                 Materi yang perlu dipelajari kembali
-
                 {weakMaterialResult.materials.length > 0 && (
                   <span className="text-[10px] rounded-full px-2 py-0.5 bg-[#EEF5F0] text-[#216A4C]">
                     {weakMaterialResult.materials.length}
@@ -193,14 +183,14 @@ function QuizResult({
                   ))
                 ) : weakMaterialResult.totalWrong === 0 ? (
                   <p className="text-xs leading-6 text-[#6C7470]">
-                    Tidak ada materi yang perlu diulang. Semua jawabanmu
-                    sudah benar.
+                    Tidak ada materi yang perlu diulang. Semua jawabanmu sudah
+                    benar.
                   </p>
                 ) : (
                   <p className="text-xs leading-6 text-[#6C7470]">
-                    Materi belum dapat ditentukan karena soal belum
-                    dihubungkan dengan ID tahap pada roadmap. Tambahkan
-                    relatedStepId pada data pertanyaan.
+                    Materi belum dapat ditentukan karena soal belum dihubungkan
+                    dengan ID tahap pada roadmap. Tambahkan relatedStepId pada
+                    data pertanyaan.
                   </p>
                 )}
 

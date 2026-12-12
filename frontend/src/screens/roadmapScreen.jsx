@@ -1,10 +1,15 @@
-import { Fragment, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Fragment, useEffect, useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 import NavBar from "../components/navbar";
+import { useAuthUser } from "../hooks/useAuthUser";
+import { supabase } from "../lib/supabase";
 import { ROADMAP_BY_SKILL } from "../data/roadmapData";
-import { loadQuizState } from "../utils/quizStorage";
+
+// ==========================================
+// KONEKTOR ANTAR TAHAP
+// ==========================================
 
 function DiagonalDotConnector({ fromRightToLeft }) {
   const mobileDots = fromRightToLeft ? [90, 60, 30] : [30, 60, 90];
@@ -26,6 +31,7 @@ function DiagonalDotConnector({ fromRightToLeft }) {
           <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
         ))}
       </svg>
+
       <svg
         width="140"
         height="44"
@@ -38,6 +44,7 @@ function DiagonalDotConnector({ fromRightToLeft }) {
           <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
         ))}
       </svg>
+
       <svg
         width="190"
         height="44"
@@ -54,57 +61,214 @@ function DiagonalDotConnector({ fromRightToLeft }) {
   );
 }
 
+// ==========================================
+// ROADMAP
+// ==========================================
+
 function RoadmapScreen() {
   const navigate = useNavigate();
   const { skillId } = useParams();
 
-  const currentSkill = ROADMAP_BY_SKILL[skillId] || ROADMAP_BY_SKILL.excel;
+  const { user, loading: authLoading } = useAuthUser();
+  const userId = user?.id;
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [completedSteps, setCompletedSteps] = useState(() => {
-    const saved = loadQuizState();
-    return saved.completedSteps || {};
-  });
-  const completedIds = completedSteps[skillId] || [];
+  const currentSkill = ROADMAP_BY_SKILL[skillId];
 
-  const handleSelectStep = (idx, stepId, markDone = false) => {
-    setActiveIndex(idx);
+  const [progressSnapshot, setProgressSnapshot] = useState(null);
+  const [progressError, setProgressError] = useState(null);
+  const [retryVersion, setRetryVersion] = useState(0);
 
-    if (markDone) {
-      setCompletedSteps((prev) => {
-        const currentIds = prev[skillId] || [];
-        return currentIds.includes(stepId)
-          ? prev
-          : { ...prev, [skillId]: [...currentIds, stepId] };
-      });
+  // ==========================================
+  // MEMUAT PROGRESS DARI SUPABASE
+  // ==========================================
+
+  useEffect(() => {
+    if (authLoading || !userId || !currentSkill) return;
+
+    let cancelled = false;
+
+    async function loadProgress() {
+      try {
+        const [stageResult, quizResult] = await Promise.all([
+          supabase
+            .from("user_stage_progress")
+            .select("stage_code, status")
+            .eq("user_id", userId)
+            .eq("skill_slug", skillId),
+
+          supabase
+            .from("quiz_attempts")
+            .select("quiz_code, is_passed, status")
+            .eq("user_id", userId)
+            .eq("status", "completed")
+            .eq("is_passed", true),
+        ]);
+
+        if (stageResult.error) throw stageResult.error;
+        if (quizResult.error) throw quizResult.error;
+
+        if (cancelled) return;
+
+        setProgressSnapshot({
+          skillId,
+          stageRows: stageResult.data || [],
+          passedQuizIds: (quizResult.data || []).map(
+            (attempt) => attempt.quiz_code,
+          ),
+        });
+
+        setProgressError(null);
+      } catch (error) {
+        console.error("Gagal memuat progress roadmap:", error);
+
+        if (!cancelled) {
+          setProgressError({
+            skillId,
+            message:
+              "Progress roadmap gagal dimuat. Periksa koneksi internet dan coba lagi.",
+          });
+        }
+      }
     }
+
+    loadProgress();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, userId, skillId, currentSkill, retryVersion]);
+
+  // ==========================================
+  // VALIDASI LOGIN DAN LOADING
+  // ==========================================
+
+  if (!currentSkill) {
+    return <Navigate to="/katalog-skill" replace />;
+  }
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-linear-41 from-white to-[#CED5D5] flex items-center justify-center font-sans">
+        <p className="text-sm text-[#6C7470]">Memuat akun...</p>
+      </div>
+    );
+  }
+
+  if (!userId) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const currentLoadError =
+    progressError?.skillId === skillId ? progressError.message : "";
+
+  const hasCurrentSnapshot = progressSnapshot?.skillId === skillId;
+
+  if (!hasCurrentSnapshot && !currentLoadError) {
+    return (
+      <div className="min-h-screen bg-linear-41 from-white to-[#CED5D5] flex items-center justify-center font-sans">
+        <p className="text-sm text-[#6C7470]">Memuat progress belajar...</p>
+      </div>
+    );
+  }
+
+  if (currentLoadError) {
+    return (
+      <div className="min-h-screen bg-linear-41 from-white to-[#CED5D5] flex items-center justify-center px-5 font-sans">
+        <div className="w-full max-w-md rounded-xl border border-[#E4E8E5] bg-white p-7 text-center shadow-sm">
+          <h2 className="text-lg font-bold text-[#214F3C]">
+            Progress gagal dimuat
+          </h2>
+
+          <p className="mt-3 text-sm leading-6 text-[#6C7470]">
+            {currentLoadError}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setProgressError(null);
+              setRetryVersion((prev) => prev + 1);
+            }}
+            className="mt-5 rounded-lg bg-[#214F3C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#163C2D]"
+          >
+            Coba lagi
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // MENGOLAH STATUS TAHAP
+  // ==========================================
+
+  const steps = currentSkill.steps;
+
+  const stageProgressMap = new Map(
+    progressSnapshot.stageRows.map((item) => [item.stage_code, item.status]),
+  );
+
+  const passedQuizIds = new Set(progressSnapshot.passedQuizIds);
+
+  // Tentukan tahap yang sudah selesai.
+  // Kuis hanya selesai jika ada attempt yang lulus.
+  const rawCompletedIds = new Set(
+    steps
+      .filter((step) => {
+        if (step.isQuiz) {
+          return passedQuizIds.has(step.id);
+        }
+
+        return stageProgressMap.get(step.id) === "completed";
+      })
+      .map((step) => step.id),
+  );
+
+  // Tahap pertama yang belum selesai menjadi tahap aktif.
+  const currentStageIndex = steps.findIndex(
+    (step) => !rawCompletedIds.has(step.id),
+  );
+
+  // Tahap setelah tahap aktif akan terkunci.
+  const isStepLocked = (idx) => {
+    return currentStageIndex !== -1 && idx > currentStageIndex;
   };
 
-  // Fungsi untuk membuka materi, kuis, atau project
-  const handleOpenStep = (idx, step) => {
-    setActiveIndex(idx);
+  // Tahap selesai yang valid.
+  const completedIds = steps
+    .filter((step, idx) => !isStepLocked(idx) && rawCompletedIds.has(step.id))
+    .map((step) => step.id);
 
-    // Project akhir
+  const completedCount = completedIds.length;
+  const totalSteps = steps.length;
+
+  const progressPercent = totalSteps
+    ? Math.round((completedCount / totalSteps) * 100)
+    : 0;
+
+  // ==========================================
+  // MEMBUKA TAHAP
+  // ==========================================
+
+  const handleOpenStep = (step, isLocked) => {
+    if (isLocked) return;
+
     if (step.isFinal) {
       navigate(`/project/${skillId}`);
       return;
     }
 
-    // Kuis evaluasi
     if (step.isQuiz) {
       navigate(`/roadmap/${skillId}/quiz/${step.id}`);
       return;
     }
 
-    // Materi biasa
     navigate(`/roadmap/${skillId}/${step.id}`);
   };
 
-  const totalSteps = currentSkill.steps.length;
-
-  const progressPercent = totalSteps
-    ? Math.round((completedIds.length / totalSteps) * 100)
-    : 0;
+  // ==========================================
+  // TAMPILAN ROADMAP
+  // ==========================================
 
   return (
     <div className="w-full min-h-screen font-sans text-[#1E2923] bg-linear-41 from-white to-[#CED5D5]">
@@ -112,6 +276,7 @@ function RoadmapScreen() {
 
       <main className="w-full mx-auto px-3 sm:px-5 md:px-7 lg:px-8 pt-6 pb-20">
         <div className="max-w-[1600px] mx-auto">
+          {/* KEMBALI */}
           <div className="mb-4">
             <button
               type="button"
@@ -123,7 +288,8 @@ function RoadmapScreen() {
             </button>
           </div>
 
-          <header className="max-w-2xl mx-auto text-center space-y-2 mb-12">
+          {/* HEADER */}
+          <header className="max-w-2xl mx-auto text-center space-y-2 mb-10">
             <p className="text-[11px] md:text-xs font-bold tracking-[0.18em] text-[#B28A43] uppercase">
               {currentSkill.badge}
             </p>
@@ -136,6 +302,7 @@ function RoadmapScreen() {
               {currentSkill.subtitle}
             </p>
 
+            {/* PROGRESS */}
             <div className="w-full max-w-sm md:max-w-md mx-auto pt-4 space-y-3">
               <div className="flex items-center justify-between text-xs md:text-sm font-semibold text-[#65766C]">
                 <span>Progress belajar</span>
@@ -147,41 +314,46 @@ function RoadmapScreen() {
 
               <div className="w-full h-3 md:h-3.5 bg-[#DCE8E1] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#216A4C] rounded-full transition-all duration-500"
-                  style={{
-                    width: `${progressPercent}%`,
-                  }}
+                  className="h-full bg-[#35B86B] rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercent}%` }}
                 />
               </div>
 
               <p className="text-xs md:text-sm text-[#84938A]">
-                {completedIds.length} / {totalSteps} tahapan selesai
+                {completedCount} / {totalSteps} tahapan selesai
               </p>
             </div>
           </header>
 
+          {/* SEMUA TAHAP */}
           <section className="relative w-full max-w-[1600px] mx-auto">
-            {currentSkill.steps.map((step, idx) => {
+            {steps.map((step, idx) => {
               const isRightSide = idx % 2 === 0;
-              const isCurrent = activeIndex === idx;
-              const isDone = completedIds.includes(step.id);
+              const isCurrent = currentStageIndex === idx;
+              const isDone = !isStepLocked(idx) && rawCompletedIds.has(step.id);
+              const isLocked = isStepLocked(idx);
               const isLast = idx === totalSteps - 1;
 
               const circleStyle = isCurrent
                 ? "bg-[#F4D66F] text-[#214F3C] border-[#D6B34D] ring-4 ring-[#F4D66F]/30"
                 : isDone
-                  ? "bg-[#216A4C] text-white border-[#216A4C]"
+                  ? "bg-[#35B86B] text-white border-[#35B86B]"
                   : "bg-[#205640] text-white border-[#205640]";
+
+              const statusLabel = isDone
+                ? "Selesai"
+                : isCurrent
+                  ? "Tahap saat ini"
+                  : "Terkunci";
 
               const cardContent = (
                 <div
-                  onClick={() => handleSelectStep(idx, step.id, false)}
-                  className={`w-full min-h-35 bg-white rounded-lg px-4 py-4 md:px-5 md:py-5 border transition-all cursor-pointer shadow-sm hover:shadow-md ${
+                  className={`w-full min-h-35 bg-white rounded-lg px-4 py-4 md:px-5 md:py-5 border transition-all shadow-sm ${
                     isCurrent
                       ? "border-[#D6B34D] ring-2 ring-[#F4D66F]/30"
                       : isDone
-                        ? "border-[#B7D5C4]"
-                        : "border-[#E2EAE5] hover:border-[#6D9D83]"
+                        ? "border-[#35B86B]"
+                        : "border-[#E2EAE5] opacity-75"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -189,11 +361,17 @@ function RoadmapScreen() {
                       {step.type}
                     </p>
 
-                    {isDone && (
-                      <span className="shrink-0 rounded-full bg-[#E5F1E9] border border-[#C9DFD0] px-2 py-0.5 text-[9px] font-semibold text-[#28714D]">
-                        Selesai
-                      </span>
-                    )}
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                        isDone
+                          ? "bg-[#DDF5E5] text-[#237A46]"
+                          : isCurrent
+                            ? "bg-[#FFF4C9] text-[#8C6A13]"
+                            : "bg-[#E9F0EC] text-[#205640]"
+                      }`}
+                    >
+                      {statusLabel}
+                    </span>
                   </div>
 
                   <h2 className="text-sm md:text-base font-bold text-[#214F3C] leading-snug">
@@ -207,18 +385,25 @@ function RoadmapScreen() {
                   <div className="mt-3 flex items-center justify-between">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleOpenStep(idx, step);
-                      }}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#216A4C] hover:text-[#B28A43] transition-colors cursor-pointer"
+                      disabled={isLocked}
+                      onClick={() => handleOpenStep(step, isLocked)}
+                      title={
+                        isLocked
+                          ? "Selesaikan tahap sebelumnya terlebih dahulu."
+                          : ""
+                      }
+                      className={`inline-flex items-center gap-1 text-xs font-bold transition-colors ${
+                        isLocked
+                          ? "text-[#84938A] cursor-not-allowed"
+                          : "text-[#216A4C] hover:text-[#B28A43] cursor-pointer"
+                      }`}
                     >
-                      <span>{step.actionLabel}</span>
-                      <ArrowRight size={13} />
+                      <span>{isLocked ? "Terkunci" : step.actionLabel}</span>
+                      {isLocked ? null : <ArrowRight size={13} />}
                     </button>
 
                     {isDone && (
-                      <span className="text-[10px] font-semibold text-[#28714D]">
+                      <span className="text-[10px] font-semibold text-[#237A46]">
                         ✓ Selesai
                       </span>
                     )}
@@ -242,9 +427,19 @@ function RoadmapScreen() {
                     >
                       <button
                         type="button"
-                        onClick={() => handleSelectStep(idx, step.id, false)}
-                        aria-label={`Langkah ${step.label}`}
-                        className={`w-15 h-15 sm:w-17 sm:h-17 md:w-21 md:h-21 rounded-full border-2 flex items-center justify-center font-bold text-xl md:text-2xl shadow-md transition-all hover:scale-105 cursor-pointer ${circleStyle}`}
+                        disabled={isLocked}
+                        onClick={() => handleOpenStep(step, isLocked)}
+                        aria-label={`${step.title} - ${statusLabel}`}
+                        title={
+                          isLocked
+                            ? "Selesaikan tahap sebelumnya terlebih dahulu."
+                            : step.title
+                        }
+                        className={`w-15 h-15 sm:w-17 sm:h-17 md:w-21 md:h-21 rounded-full border-2 flex items-center justify-center font-bold text-xl md:text-2xl shadow-md transition-all ${
+                          isLocked
+                            ? "cursor-not-allowed"
+                            : "hover:scale-105 cursor-pointer"
+                        } ${circleStyle}`}
                       >
                         {step.isFinal ? (
                           <Star size={24} className="fill-current" />
@@ -266,6 +461,24 @@ function RoadmapScreen() {
               );
             })}
           </section>
+
+          {/* SELESAI 100% */}
+          {progressPercent === 100 && (
+            <div className="mt-10 mx-auto max-w-xl rounded-xl border border-[#B7DCC4] bg-white p-6 text-center shadow-sm">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#DDF5E5] text-[#237A46]">
+                <Star size={23} className="fill-current" />
+              </div>
+
+              <h2 className="mt-3 text-lg font-bold text-[#214F3C]">
+                Selamat, roadmap telah diselesaikan!
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-[#6C7470]">
+                Semua materi, kuis, dan proyek pada keterampilan ini sudah
+                berhasil kamu selesaikan.
+              </p>
+            </div>
+          )}
         </div>
       </main>
     </div>

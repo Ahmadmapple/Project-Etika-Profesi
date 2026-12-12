@@ -7,11 +7,12 @@ import BeforeQuiz from "../components/beforeQuiz";
 import ActiveQuiz from "../components/activeQuiz";
 import QuizResult from "../components/quizResult";
 
+import { supabase } from "../lib/supabase";
 import { ROADMAP_BY_SKILL } from "../data/roadmapData";
 import { buildQuizSession, getQuizMeta } from "../data/quizData";
 
 // ==========================================
-// HELPER: MATERI YANG PERLU DIPELAJARI ULANG
+// HELPER
 // ==========================================
 
 function getWeakMaterialResult(result, skillData) {
@@ -34,7 +35,6 @@ function getWeakMaterialResult(result, skillData) {
     uniqueRelatedIds.forEach((stepId) => {
       const step = steps.find((step) => step.id === stepId);
 
-      // Abaikan tahap kuis dan project akhir
       if (!step || step.isQuiz || step.isFinal) return;
 
       mappedQuestionIds.add(item.questionId);
@@ -52,7 +52,6 @@ function getWeakMaterialResult(result, skillData) {
     });
   });
 
-  // Mengikuti urutan tahap pada roadmap
   const materials = steps
     .filter((step) => groupedMaterials.has(step.id))
     .map((step) => groupedMaterials.get(step.id));
@@ -64,6 +63,23 @@ function getWeakMaterialResult(result, skillData) {
     ).length,
     totalWrong: wrongItems.length,
   };
+}
+
+async function getFunctionErrorMessage(error, data) {
+  if (data?.error) return data.error;
+
+  const response = error?.context;
+
+  if (response && typeof response.json === "function") {
+    try {
+      const body = await response.json();
+      if (body?.error) return body.error;
+    } catch {
+      // Gunakan pesan error umum jika response tidak bisa dibaca.
+    }
+  }
+
+  return error?.message || "Terjadi kesalahan. Silakan coba lagi.";
 }
 
 // ==========================================
@@ -108,46 +124,97 @@ function QuizContent({ skillId, resolvedQuizId }) {
   const [answers, setAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(durationSeconds);
 
+  // State attempt dan proses server
+  const [attemptId, setAttemptId] = useState(null);
+  const [quizDeadline, setQuizDeadline] = useState(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [startError, setStartError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+
   // State hasil kuis
   const [result, setResult] = useState(null);
   const [showReview, setShowReview] = useState(false);
   const [showWeakMaterials, setShowWeakMaterials] = useState(false);
 
-  // Mencegah submit lebih dari satu kali
+  // Mencegah pengiriman ganda
   const hasSubmittedRef = useRef(false);
+  const isStartingRef = useRef(false);
 
   // ==========================================
   // MEMULAI KUIS
   // ==========================================
 
-  const handleStartQuiz = () => {
-    const sessionQuestions = buildQuizSession(
-      resolvedQuizId,
-      totalSessionQuestions,
-    );
+  const handleStartQuiz = async () => {
+    if (isStartingRef.current) return;
 
-    if (!sessionQuestions.length) return;
+    isStartingRef.current = true;
+    setIsStarting(true);
+    setStartError("");
+    setSubmitError("");
 
-    setQuestions(sessionQuestions);
-    setCurrentIdx(0);
-    setAnswers({});
-    setTimeLeft(durationSeconds);
+    try {
+      const sessionQuestions = buildQuizSession(
+        resolvedQuizId,
+        totalSessionQuestions,
+      );
 
-    setShowReview(false);
-    setShowWeakMaterials(false);
+      if (sessionQuestions.length !== totalSessionQuestions) {
+        throw new Error("Data pertanyaan kuis tidak lengkap.");
+      }
 
-    hasSubmittedRef.current = false;
-    setPhase("active");
+      // Membuat attempt melalui Edge Function.
+      const { data, error } = await supabase.functions.invoke("quiz-attempt", {
+        body: {
+          action: "start",
+          quizCode: resolvedQuizId,
+        },
+      });
+
+      if (error || !data?.success || !data?.attemptId) {
+        throw new Error(await getFunctionErrorMessage(error, data));
+      }
+
+      const startedAt = new Date(data.startedAt).getTime();
+
+      if (!Number.isFinite(startedAt)) {
+        throw new Error("Waktu mulai kuis dari server tidak valid.");
+      }
+
+      // Simpan session dan attempt.
+      setQuestions(sessionQuestions);
+      setCurrentIdx(0);
+      setAnswers({});
+      setAttemptId(data.attemptId);
+      setResult(null);
+
+      setShowReview(false);
+      setShowWeakMaterials(false);
+
+      // Waktu dihitung berdasarkan waktu mulai dari server.
+      setQuizDeadline(startedAt + durationSeconds * 1000);
+      setTimeLeft(durationSeconds);
+
+      hasSubmittedRef.current = false;
+
+      setPhase("active");
+    } catch (error) {
+      console.error("Start quiz error:", error);
+      setStartError(error.message || "Gagal memulai kuis.");
+    } finally {
+      isStartingRef.current = false;
+      setIsStarting(false);
+    }
   };
 
   // ==========================================
   // MEMILIH JAWABAN
   // ==========================================
 
-  const handleSelectOption = (questionId, optionIdx) => {
+  const handleSelectOption = (questionId, optionId) => {
     setAnswers((prev) => ({
       ...prev,
-      [questionId]: optionIdx,
+      [questionId]: optionId,
     }));
   };
 
@@ -155,75 +222,136 @@ function QuizContent({ skillId, resolvedQuizId }) {
   // MENGUMPULKAN KUIS
   // ==========================================
 
-  const handleSubmitQuiz = useCallback(() => {
-    if (hasSubmittedRef.current || !questions.length) return;
+  const handleSubmitQuiz = useCallback(async () => {
+    if (
+      hasSubmittedRef.current ||
+      isSubmitting ||
+      !questions.length ||
+      !attemptId
+    ) {
+      return;
+    }
 
     hasSubmittedRef.current = true;
+    setIsSubmitting(true);
+    setSubmitError("");
 
-    let correctCount = 0;
+    try {
+      // Kirim ID pertanyaan dan ID pilihan.
+      // Jawaban yang tidak dipilih dikirim sebagai null.
+      const submittedAnswers = questions.map((item) => ({
+        questionCode: item.id,
+        selectedOptionId: answers[item.id] ?? null,
+      }));
 
-    const reviewItems = questions.map((item, idx) => {
-      const selectedIndex =
-        typeof answers[item.id] === "number" ? answers[item.id] : null;
+      const { data, error } = await supabase.functions.invoke("quiz-attempt", {
+        body: {
+          action: "submit",
+          quizCode: resolvedQuizId,
+          attemptId,
+          answers: submittedAnswers,
+        },
+      });
 
-      const isCorrect = selectedIndex === item.answerIndex;
+      if (error || !data?.success || !Array.isArray(data?.review)) {
+        throw new Error(await getFunctionErrorMessage(error, data));
+      }
 
-      if (isCorrect) correctCount++;
+      // Cocokkan hasil penilaian server dengan data soal frontend.
+      const reviewMap = new Map(
+        data.review.map((item) => [item.questionCode, item]),
+      );
 
-      return {
-        number: idx + 1,
-        questionId: item.id,
-        question: item.question,
-        options: item.options,
-        selectedIndex,
-        answerIndex: item.answerIndex,
-        isCorrect,
-        explanation: item.explanation,
-        relatedStepId: item.relatedStepId || null,
-        relatedStepIds: item.relatedStepIds || [],
+      const reviewItems = questions.map((item, idx) => {
+        const serverReview = reviewMap.get(item.id);
+
+        if (!serverReview) {
+          throw new Error(`Hasil penilaian soal ${item.id} tidak ditemukan.`);
+        }
+
+        const selectedOptionId = answers[item.id] ?? null;
+
+        const selectedIndex =
+          selectedOptionId === null
+            ? null
+            : item.optionIds.indexOf(selectedOptionId);
+
+        const correctIndex = item.optionIds.indexOf(
+          serverReview.correctOptionId,
+        );
+
+        if (correctIndex < 0) {
+          throw new Error(
+            `Pilihan benar soal ${item.id} tidak cocok dengan data frontend.`,
+          );
+        }
+
+        return {
+          number: idx + 1,
+          questionId: item.id,
+          question: item.question,
+          options: item.options,
+          selectedIndex,
+          correctIndex,
+          isCorrect: serverReview.isCorrect,
+          explanation: item.explanation,
+          relatedStepId: item.relatedStepId || null,
+          relatedStepIds: item.relatedStepIds || [],
+        };
+      });
+
+      // Nilai dan status lulus sepenuhnya berasal dari server.
+      const quizResult = {
+        quizId: resolvedQuizId,
+        attemptNumber: data.attemptNumber,
+        correctCount: data.totalCorrect,
+        totalQuestions: data.totalQuestions,
+        scorePercent: data.score,
+        passed: data.isPassed,
+        reviewItems,
       };
-    });
 
-    const total = questions.length;
-    const scorePercent = Math.round((correctCount / total) * 100);
-    const passed = scorePercent >= passScore;
+      setResult(quizResult);
+      setShowReview(false);
+      setShowWeakMaterials(false);
+      setPhase("after");
+    } catch (error) {
+      console.error("Submit quiz error:", error);
 
-    const payload = {
-      quizId: resolvedQuizId,
-      correctCount,
-      totalQuestions: total,
-      scorePercent,
-      passed,
-      bestScore: Math.max(result?.bestScore || 0, scorePercent),
-      reviewItems,
-    };
+      setSubmitError(error.message || "Gagal mengumpulkan jawaban.");
 
-    setResult(payload);
-    setShowReview(false);
-    setShowWeakMaterials(false);
-    setPhase("after");
-  }, [questions, answers, passScore, resolvedQuizId, result?.bestScore]);
+      // Mengizinkan pengguna mencoba submit kembali jika request gagal.
+      hasSubmittedRef.current = false;
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [questions, answers, attemptId, resolvedQuizId, isSubmitting]);
 
   // ==========================================
   // TIMER
   // ==========================================
 
   useEffect(() => {
-    if (phase !== "active") return;
+    if (phase !== "active" || !quizDeadline) return;
 
     const timerId = window.setInterval(() => {
-      setTimeLeft((prev) => Math.max(0, prev - 1));
+      const remaining = Math.max(
+        0,
+        Math.ceil((quizDeadline - Date.now()) / 1000),
+      );
+
+      setTimeLeft(remaining);
+
+      // Otomatis kumpulkan ketika waktu habis.
+      // Dipanggil dari callback interval, bukan langsung
+      // dari body useEffect.
+      if (remaining <= 0) {
+        handleSubmitQuiz();
+      }
     }, 1000);
 
     return () => window.clearInterval(timerId);
-  }, [phase]);
-
-  // Otomatis submit ketika waktu habis
-  useEffect(() => {
-    if (phase === "active" && timeLeft <= 0) {
-      handleSubmitQuiz();
-    }
-  }, [phase, timeLeft, handleSubmitQuiz]);
+  }, [phase, quizDeadline, handleSubmitQuiz]);
 
   // ==========================================
   // NAVIGASI DAN KELUAR DARI KUIS
@@ -297,7 +425,7 @@ function QuizContent({ skillId, resolvedQuizId }) {
           ? "Kembali ke roadmap"
           : "Pelajari materi lagi";
 
-  // Validasi skill setelah semua hooks
+  // Validasi skill.
   if (!skillData) {
     return <Navigate to="/katalog-skill" replace />;
   }
@@ -337,13 +465,25 @@ function QuizContent({ skillId, resolvedQuizId }) {
         </section>
 
         {phase === "before" && (
-          <BeforeQuiz
-            meta={meta}
-            passScore={passScore}
-            totalSessionQuestions={totalSessionQuestions}
-            durationMinutes={durationMinutes}
-            onStart={handleStartQuiz}
-          />
+          <>
+            {startError && (
+              <p
+                role="alert"
+                className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {startError}
+              </p>
+            )}
+
+            <BeforeQuiz
+              meta={meta}
+              passScore={passScore}
+              totalSessionQuestions={totalSessionQuestions}
+              durationMinutes={durationMinutes}
+              isStarting={isStarting}
+              onStart={handleStartQuiz}
+            />
+          </>
         )}
 
         {phase === "active" && (
@@ -356,6 +496,8 @@ function QuizContent({ skillId, resolvedQuizId }) {
             progressPercent={progressPercent}
             timeLeft={timeLeft}
             formatTime={formatTime}
+            isSubmitting={isSubmitting}
+            submitError={submitError}
             onSelectOption={handleSelectOption}
             onPrevious={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
             onNext={() =>
@@ -392,9 +534,8 @@ function QuizContent({ skillId, resolvedQuizId }) {
             </h2>
 
             <p className="mt-3 text-sm leading-6 text-[#6C7470]">
-              Jawaban yang sudah kamu isi belum dikumpulkan dan tidak akan
-              disimpan. Apabila keluar sekarang, seluruh progres pengerjaan kuis
-              ini akan dihapus.
+              Jawaban yang sudah kamu isi belum dikumpulkan. Apabila keluar
+              sekarang, attempt ini tidak akan menghasilkan nilai.
             </p>
 
             <div className="mt-6 flex justify-end gap-3">
