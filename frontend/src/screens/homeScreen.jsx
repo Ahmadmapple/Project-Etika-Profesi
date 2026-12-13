@@ -75,13 +75,12 @@ function HomeScreen() {
         </section>
 
         {/* LANJUTKAN BELAJAR */}
-        {user && (
-          <LearningProgress
-            skills={learningSkills}
-            loading={progressLoading}
-            onOpenSkill={handleOpenSkill}
-          />
-        )}
+        <LearningProgress
+          skills={learningSkills}
+          loading={progressLoading}
+          isLoggedIn={!!user}
+          onOpenSkill={handleOpenSkill}
+        />
 
         {/* JELAJAHI SKILL SIAP KERJA */}
         <section className="space-y-3 pb-1">

@@ -26,15 +26,22 @@ function ProgressRing({ percent = 0, size = 56 }) {
   );
 }
 
-function LearningProgress({ skills = [], loading = false, onOpenSkill }) {
+function LearningProgress({ skills = [], loading = false, isLoggedIn = true, onOpenSkill }) {
   return (
     <section className="space-y-3">
       <h2 className="text-lg md:text-xl font-bold text-[#1E2923]">
         Lanjutkan Belajar
       </h2>
 
-      {/* Loading */}
-      {loading ? (
+      {/* Belum login */}
+      {!isLoggedIn ? (
+        <div className="w-full min-h-24 bg-white border border-gray-200 rounded-xl shadow-sm flex items-center justify-center px-5 py-6">
+          <p className="text-sm text-[#6C7470] text-center">
+            <a href="/login" className="text-[#214F3C] font-semibold hover:underline">Masuk</a>
+            {" "}terlebih dahulu untuk melihat progress belajarmu.
+          </p>
+        </div>
+      ) : loading ? (
         <div
           className="w-full min-h-24 bg-white border border-gray-200 rounded-xl shadow-sm flex items-center justify-center gap-3 px-5 py-6"
           aria-live="polite"

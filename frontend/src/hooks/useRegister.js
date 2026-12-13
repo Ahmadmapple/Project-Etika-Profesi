@@ -75,7 +75,7 @@ export function useRegister() {
         password,
         options: {
           data: { full_name: trimmedName },
-          emailRedirectTo: `${window.location.origin}/verify-success`,
+          emailRedirectTo: `https://project-etika-profesi.vercel.app/verify-success`,
         },
       });
 
