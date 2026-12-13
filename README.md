@@ -140,16 +140,6 @@ MaxSkills - Etprof/
 └── README.md
 ```
 
-### Database Schema (Supabase)
-
-**Tables:**
-- `profiles` - User profile information
-- `user_progress` - Learning progress tracking per skill per user
-- `quiz_attempts` - Quiz scores and history
-- `roadmap_completion` - Completion status of roadmap stages
-
----
-
 ## 🚀 Getting Started
 
 ### Prerequisites
