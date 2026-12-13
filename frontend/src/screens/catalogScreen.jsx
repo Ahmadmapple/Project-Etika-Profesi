@@ -56,15 +56,15 @@ function CatalogScreen() {
     <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
       <NavBar />
 
-      <main className="w-full mx-auto px-6 md:px-10 py-6 space-y-6 pb-12">
+      <main className="w-full max-w-350 mx-auto px-6 md:px-10 py-6 space-y-6 pb-12">
         {/* Banner Hijau Katalog Skill */}
         <section className="w-full rounded-md bg-linear-to-r from-[#15563C] via-[#216B4C] to-[#2D7956] text-white px-7 py-8 shadow-xs">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-[44px] font-bold tracking-tight">
             Temukan <span className="text-[#FFCB0D]"> Skill mu </span> dari
             sekarang
           </h1>
 
-          <p className="text-xs md:text-sm text-white/90 mt-1.5 max-w-2xl leading-relaxed">
+          <p className="text-xs md:text-sm lg:text-base text-white/90 mt-1.5 max-w-2xl leading-relaxed">
             Pilih keterampilan praktis yang paling sesuai dengan kebutuhan
             kariermu dan mulai belajar secara bertahap melalui roadmap terarah.
           </p>
@@ -83,7 +83,7 @@ function CatalogScreen() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari skill yang ingin Anda pelajari..."
-              className="w-full bg-white border border-gray-200 rounded-md pl-11 pr-4 py-3 text-sm text-[#1E2923] placeholder:text-[#8E9692] focus:outline-none focus:border-[#214F3C] shadow-2xs transition"
+              className="w-full bg-white border border-gray-200 rounded-md pl-11 pr-4 py-3 lg:py-3.5 text-sm lg:text-base text-[#1E2923] placeholder:text-[#8E9692] focus:outline-none focus:border-[#214F3C] shadow-2xs transition"
             />
           </div>
 
@@ -95,7 +95,7 @@ function CatalogScreen() {
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`w-full py-2.5 px-4 rounded-md text-xs sm:text-sm font-semibold transition cursor-pointer text-center ${
+                  className={`w-full py-2.5 lg:py-3 px-4 rounded-md text-xs sm:text-sm lg:text-base font-semibold transition cursor-pointer text-center ${
                     isActive
                       ? "bg-[#214F3C] text-white shadow-2xs"
                       : "bg-white text-[#6C7470] border border-gray-200 hover:border-[#214F3C]/40 hover:text-[#214F3C]"
@@ -111,13 +111,13 @@ function CatalogScreen() {
         {/* Grid Kartu Skill */}
         <section>
           {filteredSkills.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 lg:gap-7 items-stretch">
               {filteredSkills.map((skill) => (
                 <div
                   key={skill.id}
                   className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group"
                 >
-                  <div className="w-full h-45 shrink-0 bg-gray-100 overflow-hidden">
+                  <div className="w-full h-45 lg:h-50 xl:h-56 shrink-0 bg-gray-100 overflow-hidden">
                     <img
                       src={skill.image}
                       alt={skill.title}
@@ -126,15 +126,15 @@ function CatalogScreen() {
                   </div>
 
                   <div className="p-4 flex flex-col flex-1">
-                    <span className="inline-block w-fit text-[11px] font-semibold px-2.5 py-0.5 rounded-sm bg-[#214F3C]/10 text-[#214F3C]">
+                    <span className="inline-block w-fit text-[11px] lg:text-xs font-semibold px-2.5 py-0.5 rounded-sm bg-[#214F3C]/10 text-[#214F3C]">
                       {skill.category}
                     </span>
 
-                    <h2 className="text-base font-semibold text-[#1E2923] mt-2">
+                    <h2 className="text-base lg:text-lg xl:text-xl font-semibold text-[#1E2923] mt-2">
                       {skill.title}
                     </h2>
 
-                    <p className="text-xs text-[#6C7470] mt-1.5 leading-relaxed">
+                    <p className="text-xs lg:text-sm text-[#6C7470] mt-1.5 leading-relaxed">
                       {skill.description}
                     </p>
 
@@ -143,7 +143,7 @@ function CatalogScreen() {
                       onClick={() => handleOpenSkill(skill.route)}
                       className="w-full mt-auto pt-3 cursor-pointer"
                     >
-                      <span className="w-full h-7.5 rounded-md flex items-center justify-center text-xs font-semibold text-white bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] transition-all">
+                      <span className="w-full h-7.5 lg:h-9 rounded-md flex items-center justify-center text-xs lg:text-sm font-semibold text-white bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] transition-all">
                         Mulai Belajar
                       </span>
                     </button>

@@ -20,17 +20,17 @@ function SkillProgress({ skills = [], loading = false, error = "" }) {
     <section>
       <div className="flex items-center justify-between gap-4 mb-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#285A46]">
+          <h2 className="text-2xl lg:text-3xl font-semibold text-[#285A46]">
             Keterampilan
           </h2>
 
-          <p className="text-sm text-[#6C7470] mt-1">
+          <p className="text-sm lg:text-base text-[#6C7470] mt-1">
             Lihat perkembangan dan materi yang sudah kamu selesaikan.
           </p>
         </div>
 
         {!loading && !error && skills.length > 0 && (
-          <span className="shrink-0 bg-[#EEF5F0] border border-[#D4E2D8] text-[#214F3C] text-xs font-medium px-3 py-2 rounded-full">
+          <span className="shrink-0 bg-[#EEF5F0] border border-[#D4E2D8] text-[#214F3C] text-xs lg:text-sm font-medium px-3 py-2 rounded-full">
             {totalCompleted} tahap selesai
           </span>
         )}
@@ -79,11 +79,11 @@ function SkillProgress({ skills = [], loading = false, error = "" }) {
                   className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-base font-semibold text-[#285A46]">
+                    <h3 className="text-base lg:text-lg font-semibold text-[#285A46]">
                       {skill.name}
                     </h3>
 
-                    <p className="text-xs text-[#6C7470] mt-1">
+                    <p className="text-xs lg:text-sm text-[#6C7470] mt-1">
                       {skill.completed} dari {skill.total} tahap selesai
                     </p>
 
@@ -104,7 +104,7 @@ function SkillProgress({ skills = [], loading = false, error = "" }) {
 
                   <div className="flex items-center gap-3 shrink-0">
                     {/* PERSENTASE */}
-                    <span className="text-base font-bold text-[#214F3C]">
+                    <span className="text-base lg:text-lg font-bold text-[#214F3C]">
                       {skill.percent}%
                     </span>
 

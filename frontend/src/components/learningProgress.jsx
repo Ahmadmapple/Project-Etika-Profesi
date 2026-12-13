@@ -29,7 +29,7 @@ function ProgressRing({ percent = 0, size = 56 }) {
 function LearningProgress({ skills = [], loading = false, isLoggedIn = true, onOpenSkill }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg md:text-xl font-bold text-[#1E2923]">
+      <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-[#1E2923]">
         Lanjutkan Belajar
       </h2>
 
@@ -72,11 +72,11 @@ function LearningProgress({ skills = [], loading = false, isLoggedIn = true, onO
               <ProgressRing percent={skill.percent} size={56} />
 
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm md:text-base font-semibold text-[#1E2923] truncate">
+                <h3 className="text-sm md:text-base lg:text-lg font-semibold text-[#1E2923] truncate">
                   {skill.title}
                 </h3>
 
-                <p className="text-xs text-[#6C7470] mt-1 truncate">
+                <p className="text-xs lg:text-sm text-[#6C7470] mt-1 truncate">
                   {skill.currentStage
                     ? `Lanjutkan: ${skill.currentStage.title}`
                     : "Seluruh tahap selesai"}
