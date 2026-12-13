@@ -15,9 +15,18 @@
 
 ---
 
+## 👨‍💻 Authors
+
+**Tim MaxSkills**
+- Achmad Caesar Ramadhan (241401011) - Ahmadmapple
+- Zaskiah Anggraeni (241401098) - Zaskiah-Angreani
+- Dwaia Prananta Ginting (251401128) - dwaiapranantaginting
+
+---
+
 ## 📖 Tentang Project
 
-MaxSkills adalah platform pembelajaran online yang dirancang untuk membantu pengguna mengembangkan keterampilan profesional melalui roadmap pembelajaran yang terstruktur. Platform ini menyediakan berbagai skill praktis seperti Microsoft Excel, CapCut, dan Canva dengan materi pembelajaran bertahap, kuis interaktif, dan proyek mandiri.
+MaxSkills adalah platform pembelajaran online yang dirancang untuk membantu pengguna mengembangkan keterampilan dunia kerja melalui roadmap pembelajaran yang terstruktur. Platform ini menyediakan skill Microsoft Excel, CapCut, dan Canva dengan materi pembelajaran bertahap, kuis interaktif, dan proyek mandiri.
 
 ### ✨ Fitur Utama
 
@@ -293,53 +302,6 @@ Code quality rules untuk React dan JavaScript modern.
 
 ---
 
-## 🧪 Development Guide
-
-### Code Style
-
-- **Functional Components** dengan hooks
-- **Separation of Concerns** - Logic di hooks, UI di components
-- **Responsive First** - Mobile-first responsive design
-- **Semantic HTML** - Gunakan tag yang tepat untuk accessibility
-- **Clean Code** - Naming yang jelas dan consistent
-
-### Custom Hooks Pattern
-
-```javascript
-// Example: useAuthUser.js
-export function useAuthUser() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  
-  // ... business logic
-  
-  return { user, fullName, loading };
-}
-```
-
-### Component Structure
-
-```javascript
-// Screen Component
-function HomeScreen() {
-  // 1. Hooks
-  const navigate = useNavigate();
-  const { user } = useAuthUser();
-  
-  // 2. Event Handlers
-  const handleClick = () => { ... };
-  
-  // 3. Render
-  return (
-    <div>
-      {/* JSX */}
-    </div>
-  );
-}
-```
-
----
-
 ## 🐛 Troubleshooting
 
 ### Common Issues
@@ -364,63 +326,7 @@ Error: User session expired
 
 ---
 
-## 📈 Future Improvements
-
-### Roadmap
-
-- [ ] **Certificate System** - Generate certificate setelah menyelesaikan skill
-- [ ] **Gamification** - Points, badges, dan leaderboard
-- [ ] **Social Features** - Share progress ke social media
-- [ ] **Discussion Forum** - Community discussion per skill
-- [ ] **Admin Dashboard** - Manage content dan user analytics
-- [ ] **More Skills** - Tambah skill baru (PowerPoint, Photoshop, dll)
-- [ ] **Mobile App** - Native mobile app dengan React Native
-- [ ] **AI Assistant** - Chatbot untuk membantu pembelajaran
-- [ ] **Live Mentoring** - Video call dengan mentor
-- [ ] **Company Dashboard** - Track employee learning progress
-
----
-
-## 👥 Contributing
-
-Contributions are welcome! Silakan:
-
-1. Fork repository ini
-2. Buat branch baru (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push ke branch (`git push origin feature/AmazingFeature`)
-5. Buat Pull Request
-
----
-
 ## 📄 License
 
 Project ini dibuat untuk keperluan **Project Etika Profesi**.
 
----
-
-## 👨‍💻 Authors
-
-**Tim MaxSkills**
-- UI/UX Design
-- Frontend Development
-- Backend Integration
-- Content Creation
-
----
-
-## 📞 Contact & Support
-
-Untuk pertanyaan atau bantuan:
-- **Email:** support@maxskills.com
-- **GitHub Issues:** [Create an issue](https://github.com/yourusername/maxskills-etprof/issues)
-
----
-
-<div align="center">
-
-**Made with ❤️ by MaxSkills Team**
-
-⭐ Star this repo if you find it useful!
-
-</div>
