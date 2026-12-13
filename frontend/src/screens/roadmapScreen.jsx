@@ -10,52 +10,67 @@ import { useRoadmapProgress } from "../hooks/useRoadmapProgress";
 // KONEKTOR ANTAR TAHAP
 // ==========================================
 
+// Garis putus-putus melengkung dengan panah di ujungnya —
+// menghubungkan lingkaran tahap saat ini ke tahap berikutnya.
 function DiagonalDotConnector({ fromRightToLeft }) {
-  const mobileDots = fromRightToLeft ? [90, 60, 30] : [30, 60, 90];
-  const tabletDots = fromRightToLeft ? [102, 70, 38] : [38, 70, 102];
-  const desktopDots = fromRightToLeft ? [144, 95, 46] : [46, 95, 144];
-  const dotPositions = [6, 22, 38];
+  const variants = [
+    { className: "block sm:hidden", width: 120, reach: 10 },
+    { className: "hidden sm:block md:hidden", width: 140, reach: 32 },
+    { className: "hidden md:block", width: 190, reach: 41 },
+  ];
 
   return (
     <div className="flex justify-center h-11">
-      <svg
-        width="120"
-        height="44"
-        viewBox="0 0 120 44"
-        fill="none"
-        aria-hidden="true"
-        className="block sm:hidden overflow-visible"
-      >
-        {mobileDots.map((x, i) => (
-          <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
-        ))}
-      </svg>
+      {variants.map((variant) => {
+        const centerX = variant.width / 2;
+        const startX = fromRightToLeft
+          ? centerX + variant.reach
+          : centerX - variant.reach;
+        const endX = fromRightToLeft
+          ? centerX - variant.reach
+          : centerX + variant.reach;
+        const startY = 5;
+        const endY = 38;
+        const controlX = (startX + endX) / 2;
+        const controlY = (startY + endY) / 2 + 6;
 
-      <svg
-        width="140"
-        height="44"
-        viewBox="0 0 140 44"
-        fill="none"
-        aria-hidden="true"
-        className="hidden sm:block md:hidden overflow-visible"
-      >
-        {tabletDots.map((x, i) => (
-          <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
-        ))}
-      </svg>
+        // Panah di ujung garis mengikuti arah lengkung terakhir.
+        const angle = Math.atan2(endY - controlY, endX - controlX);
+        const arm = 9;
+        const spread = 0.55;
+        const arm1X = endX + Math.cos(angle + Math.PI - spread) * arm;
+        const arm1Y = endY + Math.sin(angle + Math.PI - spread) * arm;
+        const arm2X = endX + Math.cos(angle + Math.PI + spread) * arm;
+        const arm2Y = endY + Math.sin(angle + Math.PI + spread) * arm;
 
-      <svg
-        width="190"
-        height="44"
-        viewBox="0 0 190 44"
-        fill="none"
-        aria-hidden="true"
-        className="hidden md:block overflow-visible"
-      >
-        {desktopDots.map((x, i) => (
-          <circle key={i} cx={x} cy={dotPositions[i]} r="6" fill="#5B8B79" />
-        ))}
-      </svg>
+        return (
+          <svg
+            key={variant.width}
+            width={variant.width}
+            height="44"
+            viewBox={`0 0 ${variant.width} 44`}
+            fill="none"
+            aria-hidden="true"
+            className={`${variant.className} overflow-visible`}
+          >
+            <path
+              d={`M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`}
+              stroke="#5B8B79"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="8 10"
+            />
+
+            <path
+              d={`M ${arm1X} ${arm1Y} L ${endX} ${endY} L ${arm2X} ${arm2Y}`}
+              stroke="#5B8B79"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        );
+      })}
     </div>
   );
 }
@@ -151,7 +166,7 @@ function RoadmapScreen() {
             <button
               type="button"
               onClick={() => navigate("/katalog-skill")}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-white hover:bg-[#F5F8F6] text-[#214F3C] border border-[#B7D0C2] shadow-sm text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-white hover:bg-[#F5F8F6] text-[#214F3C] border border-[#B7D0C2] shadow-sm text-xs lg:text-sm font-semibold transition cursor-pointer"
             >
               <ArrowLeft size={15} />
               <span>Kembali ke Katalog</span>
@@ -160,36 +175,36 @@ function RoadmapScreen() {
 
           {/* HEADER */}
           <header className="max-w-2xl mx-auto text-center space-y-2 mb-10">
-            <p className="text-[11px] md:text-xs font-bold tracking-[0.18em] text-[#B28A43] uppercase">
+            <p className="text-[11px] md:text-xs lg:text-sm font-bold tracking-[0.18em] text-[#B28A43] uppercase">
               {currentSkill.badge}
             </p>
 
-            <h1 className="text-2xl md:text-3xl font-bold text-[#214F3C] tracking-tight">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl xl:text-[40px] font-bold text-[#214F3C] tracking-tight">
               {currentSkill.title}
             </h1>
 
-            <p className="text-xs md:text-sm text-[#65766C] leading-relaxed">
+            <p className="text-xs md:text-sm lg:text-base text-[#65766C] leading-relaxed">
               {currentSkill.subtitle}
             </p>
 
             {/* PROGRESS */}
             <div className="w-full max-w-sm md:max-w-md mx-auto pt-4 space-y-3">
-              <div className="flex items-center justify-between text-xs md:text-sm font-semibold text-[#65766C]">
+              <div className="flex items-center justify-between text-xs md:text-sm lg:text-base font-semibold text-[#65766C]">
                 <span>Progress belajar</span>
 
-                <span className="text-sm md:text-base text-[#216A4C]">
+                <span className="text-sm md:text-base lg:text-lg text-[#216A4C]">
                   {progressPercent}%
                 </span>
               </div>
 
-              <div className="w-full h-3 md:h-3.5 bg-[#DCE8E1] rounded-full overflow-hidden">
+              <div className="w-full h-3 md:h-3.5 lg:h-4 bg-[#DCE8E1] rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#35B86B] rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
 
-              <p className="text-xs md:text-sm text-[#84938A]">
+              <p className="text-xs md:text-sm lg:text-base text-[#84938A]">
                 {completedCount} / {totalSteps} tahapan selesai
               </p>
             </div>
@@ -228,7 +243,7 @@ function RoadmapScreen() {
 
               const cardContent = (
                 <div
-                  className={`w-full min-h-35 bg-white rounded-lg px-4 py-4 md:px-5 md:py-5 border transition-all shadow-sm ${
+                  className={`w-full min-h-35 bg-white rounded-lg px-3 py-4 sm:px-4 md:px-5 md:py-5 lg:px-6 lg:py-6 border transition-all shadow-sm ${
                     isCurrent
                       ? "border-[#D6B34D] ring-2 ring-[#F4D66F]/30"
                       : isDone
@@ -236,13 +251,13 @@ function RoadmapScreen() {
                         : "border-[#E2EAE5] opacity-75"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <p className="text-[10px] md:text-xs font-bold tracking-wide text-[#B28A43] uppercase">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
+                    <p className="text-[10px] md:text-xs lg:text-sm font-bold tracking-wide text-[#B28A43] uppercase">
                       {stepType}
                     </p>
 
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-semibold ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] lg:text-[11px] font-semibold ${
                         isDone
                           ? "bg-[#DDF5E5] text-[#237A46]"
                           : isCurrent
@@ -254,12 +269,13 @@ function RoadmapScreen() {
                     </span>
                   </div>
 
-                  <h2 className="text-sm md:text-base font-bold text-[#214F3C] leading-snug">
+                  <h2 className="text-sm md:text-base lg:text-lg font-bold text-[#214F3C] leading-snug">
                     {stepTitle}
                   </h2>
 
-                  <p className="text-xs md:text-sm text-[#65766C] mt-1.5 leading-relaxed">
+                  <p className="text-xs md:text-sm lg:text-base text-[#65766C] mt-1.5 leading-relaxed">
                     {stepDescription}
+                  </p>
                   </p>
 
                   <div className="mt-3 flex items-center justify-between">
@@ -272,7 +288,7 @@ function RoadmapScreen() {
                           ? "Selesaikan tahap sebelumnya terlebih dahulu."
                           : ""
                       }
-                      className={`inline-flex items-center gap-1 text-xs font-bold transition-colors ${
+                      className={`inline-flex items-center gap-1 text-[11px] sm:text-xs lg:text-sm font-bold transition-colors ${
                         isLocked
                           ? "text-[#84938A] cursor-not-allowed"
                           : "text-[#216A4C] hover:text-[#B28A43] cursor-pointer"
@@ -287,22 +303,16 @@ function RoadmapScreen() {
 
               return (
                 <Fragment key={step.id}>
-                  <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 sm:gap-0 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_190px_minmax(0,1fr)] items-center">
-                    <div
-                      className={`justify-start p-0 sm:pr-4 md:pr-5 ${
-                        !isRightSide
-                          ? "flex col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto"
-                          : "hidden sm:flex sm:justify-start sm:pr-4 md:pr-5"
-                      }`}
-                    >
+                  <div className="grid grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_190px_minmax(0,1fr)] items-center">
+                    <div className="pr-1.5 sm:pr-4 md:pr-5 flex justify-start">
                       {!isRightSide && cardContent}
                     </div>
 
                     <div
-                      className={`flex items-center justify-center col-start-1 row-start-1 sm:col-start-auto sm:row-start-auto ${
+                      className={`flex items-center ${
                         isRightSide
-                          ? "sm:justify-end sm:pr-3 sm:translate-x-2"
-                          : "sm:justify-start sm:pl-3 sm:-translate-x-2"
+                          ? "justify-end pr-1.5 sm:pr-3 translate-x-1.5 sm:translate-x-2"
+                          : "justify-start pl-1.5 sm:pl-3 -translate-x-1.5 sm:-translate-x-2"
                       }`}
                     >
                       <button
@@ -329,13 +339,7 @@ function RoadmapScreen() {
                       </button>
                     </div>
 
-                    <div
-                      className={`justify-start p-0 sm:pl-4 md:pl-5 ${
-                        isRightSide
-                          ? "flex col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto sm:justify-end"
-                          : "hidden sm:flex sm:justify-end sm:pl-4 md:pl-5"
-                      }`}
-                    >
+                    <div className="pl-1.5 sm:pl-4 md:pl-5 flex justify-end">
                       {isRightSide && cardContent}
                     </div>
                   </div>
