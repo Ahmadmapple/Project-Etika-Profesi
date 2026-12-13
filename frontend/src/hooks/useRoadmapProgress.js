@@ -43,7 +43,13 @@ export function useRoadmapProgress(skillId, userId, authLoading) {
             .select("quiz_code, is_passed, status")
             .eq("user_id", userId)
             .eq("status", "completed")
-            .eq("is_passed", true),
+            .eq("is_passed", true)
+            .in(
+              "quiz_code",
+              (ROADMAP_BY_SKILL[skillId]?.steps ?? [])
+                .filter((s) => s.isQuiz)
+                .map((s) => s.id),
+            ),
         ]);
 
         if (stageResult.error) throw stageResult.error;
@@ -159,7 +165,7 @@ export function useRoadmapProgress(skillId, userId, authLoading) {
 
   const hasSnapshot = progressSnapshot?.skillId === skillId;
 
-  const isLoading = !hasSnapshot && !currentLoadError;
+  const isLoading = !!userId && !hasSnapshot && !currentLoadError;
 
   return {
     currentSkill,

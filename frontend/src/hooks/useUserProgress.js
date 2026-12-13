@@ -7,9 +7,9 @@ import { ROADMAP_BY_SKILL } from "../data/roadmapData";
 // ==========================================
 
 const SKILLS_DATA_HOME = [
-  { id: "excel", route: "/roadmap/excel" },
-  { id: "capcut", route: "/roadmap/capcut" },
-  { id: "canva", route: "/roadmap/canva" },
+  { id: "excel", title: "Mahir Microsoft Excel", route: "/roadmap/excel" },
+  { id: "capcut", title: "Kuasai CapCut", route: "/roadmap/capcut" },
+  { id: "canva", title: "Pandai Desain Canva", route: "/roadmap/canva" },
 ];
 
 const SKILLS_DATA_PROFILE = [
