@@ -43,7 +43,7 @@ function EditProfileScreen() {
     <div className="min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
       <NavBar />
 
-      <main className="w-full mx-auto px-6 md:px-12 pt-8 pb-14">
+      <main className="w-full max-w-350 mx-auto px-6 md:px-12 pt-8 pb-14">
         {/* Back Button */}
         <Link
           to="/profile"
@@ -55,7 +55,7 @@ function EditProfileScreen() {
 
         {/* Page Heading */}
         <section className="mt-6 mb-7">
-          <h1 className="text-3xl font-bold text-[#214F3C]">Edit Profil</h1>
+          <h1 className="text-3xl lg:text-4xl xl:text-[40px] font-bold text-[#214F3C]">Edit Profil</h1>
 
           <p className="text-sm text-[#6C7470] mt-1">
             Perbarui informasi profil akun MaxSkills kamu.

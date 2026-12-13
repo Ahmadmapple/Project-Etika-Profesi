@@ -86,7 +86,7 @@ function QuizContent({ skillId, resolvedQuizId }) {
     <div className="min-h-screen w-full bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
       <NavBar />
 
-      <main className="mx-auto w-full px-6 md:px-12 pt-8 pb-12">
+      <main className="mx-auto w-full max-w-350 px-6 md:px-12 pt-8 pb-12">
         <button
           type="button"
           onClick={handleBack}
@@ -103,7 +103,7 @@ function QuizContent({ skillId, resolvedQuizId }) {
             {phase === "active" ? " · Kuis Evaluasi" : ""}
           </p>
 
-          <h1 className="mt-2 text-2xl md:text-4xl font-bold leading-tight text-[#214F3C]">
+          <h1 className="mt-2 text-2xl md:text-4xl lg:text-[40px] font-bold leading-tight text-[#214F3C]">
             {meta.title || "Kuis Evaluasi"}
           </h1>
 
