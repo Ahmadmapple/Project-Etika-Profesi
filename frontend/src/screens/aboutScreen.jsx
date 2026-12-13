@@ -52,15 +52,15 @@ function AboutScreen() {
             <div className="grid grid-cols-1 lg:grid-cols-2 min-h-67.5 overflow-hidden rounded-xl border border-[#A99A71]/60">
               {/* Hero Text */}
               <div className="bg-linear-to-r from-[#174F39] to-[#22694B] text-white px-7 md:px-8 py-8 lg:py-7 flex flex-col justify-center">
-                <p className="text-sm lg:text-base font-medium text-[#F4C95D]">
+                <p className="text-sm font-medium text-[#F4C95D]">
                   Tentang MaxSkills
                 </p>
 
-                <h1 className="mt-3 text-2xl md:text-[28px] lg:text-[34px] xl:text-[40px] font-semibold leading-[1.3] max-w-lg">
+                <h1 className="mt-3 text-2xl md:text-[28px] font-semibold leading-[1.3] max-w-lg">
                   Skill Praktis untuk masa depan yang kamu pilih sendiri
                 </h1>
 
-                <p className="mt-10 text-sm lg:text-base text-white/90 leading-[1.6] max-w-xl">
+                <p className="mt-10 text-sm text-white/90 leading-[1.6] max-w-xl">
                   MaxSkills adalah ruang belajar untuk siapa saja yang ingin
                   mengembangkan keterampilan siap kerja. Melalui roadmap yang
                   terarah, materi ringkas, kuis, dan proyek praktik, setiap
@@ -82,15 +82,15 @@ function AboutScreen() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 mt-7 px-5 md:px-6">
               {PILLARS.map((item) => (
                 <div key={item.number} className="flex flex-col gap-2">
-                  <p className="text-lg lg:text-xl font-medium text-[#C79D45]">
+                  <p className="text-lg font-medium text-[#C79D45]">
                     {item.number}
                   </p>
 
-                  <h2 className="text-base md:text-[17px] lg:text-lg font-semibold text-[#1E2923]">
+                  <h2 className="text-base md:text-[17px] font-semibold text-[#1E2923]">
                     {item.title}
                   </h2>
 
-                  <p className="text-sm lg:text-base text-[#6C7470] leading-relaxed max-w-sm">
+                  <p className="text-sm text-[#6C7470] leading-relaxed max-w-sm">
                     {item.description}
                   </p>
                 </div>
@@ -102,7 +102,7 @@ function AboutScreen() {
         {/* CREATORS SECTION */}
         <section className="bg-white px-6 py-7">
           <div className="max-w-250 mx-auto">
-            <h2 className="text-center text-xl lg:text-2xl font-semibold text-black">
+            <h2 className="text-center text-xl font-semibold text-black">
               Temui Pembuat MaxSkills
             </h2>
 
@@ -120,7 +120,7 @@ function AboutScreen() {
                   </div>
 
                   {/* Creator Name */}
-                  <p className="mt-4 text-sm lg:text-base font-semibold text-black max-w-45 leading-snug">
+                  <p className="mt-4 text-sm font-semibold text-black max-w-45 leading-snug">
                     {creator.name}
                   </p>
                 </div>
@@ -133,17 +133,17 @@ function AboutScreen() {
         <section className="bg-linear-41 from-white to-[#D1D6D7] px-6 md:px-10 py-12">
           <div className="max-w-350 mx-auto">
             <div className="min-h-55 rounded-xl border border-[#A99A71]/70 bg-linear-to-r from-[#15563C] via-[#216B4C] to-[#2D7956] flex flex-col items-center justify-center text-center px-6 py-10">
-              <p className="text-sm lg:text-base font-semibold text-[#F4D45F]">
+              <p className="text-sm font-semibold text-[#F4D45F]">
                 Langkah kecil, masa depan besar
               </p>
 
-              <h2 className="mt-3 text-2xl lg:text-3xl xl:text-4xl font-semibold text-white">
+              <h2 className="mt-3 text-2xl font-semibold text-white">
                 Mulai Pelajari Keterampilanmu Hari Ini
               </h2>
 
               <Link
                 to="/katalog-skill"
-                className="mt-10 w-43 h-9.5 rounded-md bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] text-white flex items-center justify-center gap-3 text-sm lg:text-base font-semibold shadow-sm transition-all duration-300"
+                className="mt-10 w-43 h-9.5 rounded-md bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] text-white flex items-center justify-center gap-3 text-sm font-semibold shadow-sm transition-all duration-300"
               >
                 Jelajahi Skill
                 <ArrowRight size={20} />

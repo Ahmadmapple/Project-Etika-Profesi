@@ -105,7 +105,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
     <div className="min-h-screen w-full bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
       <NavBar />
 
-      <main className="mx-auto w-full max-w-350 px-6 md:px-12 pt-8 pb-12">
+      <main className="mx-auto w-full px-6 md:px-12 pt-8 pb-12">
         <Link
           to={`/roadmap/${skillId}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#214F3C] hover:text-[#C79D45] transition-colors"
@@ -120,7 +120,7 @@ function LearningMaterialContent({ skillId, stepId, onComplete }) {
             {skill.title} · {currentStep.type}
           </p>
 
-          <h1 className="mt-2 text-2xl md:text-4xl lg:text-[40px] font-bold leading-tight text-[#214F3C]">
+          <h1 className="mt-2 text-2xl md:text-4xl font-bold leading-tight text-[#214F3C]">
             {currentStep.title}
           </h1>
 
