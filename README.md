@@ -6,11 +6,6 @@
 
 **Platform e-learning interaktif untuk mengembangkan keterampilan profesional dengan roadmap pembelajaran terstruktur**
 
-[![React](https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat&logo=react)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-8.4.0-646CFF?style=flat&logo=vite)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind-4.3.5-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-2.120.0-3ECF8E?style=flat&logo=supabase)](https://supabase.com/)
-
 </div>
 
 ---
