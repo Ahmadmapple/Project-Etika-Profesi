@@ -29,19 +29,22 @@ function DiagonalDotConnector({ fromRightToLeft }) {
         const endX = fromRightToLeft
           ? centerX - variant.reach
           : centerX + variant.reach;
-        const startY = 5;
+        const startY = 6;
         const endY = 38;
         const controlX = (startX + endX) / 2;
-        const controlY = (startY + endY) / 2 + 6;
+        const controlY = (startY + endY) / 2 + 4;
 
-        // Panah di ujung garis mengikuti arah lengkung terakhir.
-        const angle = Math.atan2(endY - controlY, endX - controlX);
-        const arm = 9;
-        const spread = 0.55;
-        const arm1X = endX + Math.cos(angle + Math.PI - spread) * arm;
-        const arm1Y = endY + Math.sin(angle + Math.PI - spread) * arm;
-        const arm2X = endX + Math.cos(angle + Math.PI + spread) * arm;
-        const arm2Y = endY + Math.sin(angle + Math.PI + spread) * arm;
+        // Hitung 5 titik di sepanjang kurva Bezier kuadratik.
+        const dots = [0.15, 0.35, 0.5, 0.65, 0.85].map((t) => ({
+          x:
+            (1 - t) * (1 - t) * startX +
+            2 * (1 - t) * t * controlX +
+            t * t * endX,
+          y:
+            (1 - t) * (1 - t) * startY +
+            2 * (1 - t) * t * controlY +
+            t * t * endY,
+        }));
 
         return (
           <svg
@@ -53,21 +56,9 @@ function DiagonalDotConnector({ fromRightToLeft }) {
             aria-hidden="true"
             className={`${variant.className} overflow-visible`}
           >
-            <path
-              d={`M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`}
-              stroke="#5B8B79"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeDasharray="8 10"
-            />
-
-            <path
-              d={`M ${arm1X} ${arm1Y} L ${endX} ${endY} L ${arm2X} ${arm2Y}`}
-              stroke="#5B8B79"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            {dots.map((dot, i) => (
+              <circle key={i} cx={dot.x} cy={dot.y} r="4" fill="#5B8B79" />
+            ))}
           </svg>
         );
       })}
@@ -275,7 +266,6 @@ function RoadmapScreen() {
 
                   <p className="text-xs md:text-sm lg:text-base text-[#65766C] mt-1.5 leading-relaxed">
                     {stepDescription}
-                  </p>
                   </p>
 
                   <div className="mt-3 flex items-center justify-between">
