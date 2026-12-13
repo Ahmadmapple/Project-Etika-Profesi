@@ -210,8 +210,7 @@ function RoadmapScreen() {
 
   const passedQuizIds = new Set(progressSnapshot.passedQuizIds);
 
-  // Tentukan tahap yang sudah selesai.
-  // Kuis hanya selesai jika ada attempt yang lulus.
+  // Kuis hanya dianggap selesai jika pengguna berhasil lulus.
   const rawCompletedIds = new Set(
     steps
       .filter((step) => {
@@ -330,9 +329,30 @@ function RoadmapScreen() {
             {steps.map((step, idx) => {
               const isRightSide = idx % 2 === 0;
               const isCurrent = currentStageIndex === idx;
-              const isDone = !isStepLocked(idx) && rawCompletedIds.has(step.id);
+              const isDone =
+                !isStepLocked(idx) && rawCompletedIds.has(step.id);
               const isLocked = isStepLocked(idx);
               const isLast = idx === totalSteps - 1;
+
+              // ==========================================
+              // PENYESUAIAN TAMPILAN PROYEK MANDIRI
+              // ==========================================
+
+              const stepType = step.isFinal
+                ? "PROYEK MANDIRI"
+                : step.type;
+
+              const stepTitle = step.isFinal
+                ? "Proyek Mandiri"
+                : step.title;
+
+              const stepDescription = step.isFinal
+                ? "Terapkan keterampilan yang telah dipelajari melalui proyek mandiri. Kerjakan sesuai panduan dan gunakan checklist untuk memantau proses pengerjaan. Hasil proyek dapat disimpan sebagai portofolio pribadi."
+                : step.description;
+
+              const stepActionLabel = step.isFinal
+                ? "Lihat Proyek Mandiri"
+                : step.actionLabel;
 
               const circleStyle = isCurrent
                 ? "bg-[#F4D66F] text-[#214F3C] border-[#D6B34D] ring-4 ring-[#F4D66F]/30"
@@ -358,7 +378,7 @@ function RoadmapScreen() {
                 >
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <p className="text-[10px] md:text-xs font-bold tracking-wide text-[#B28A43] uppercase">
-                      {step.type}
+                      {stepType}
                     </p>
 
                     <span
@@ -375,11 +395,11 @@ function RoadmapScreen() {
                   </div>
 
                   <h2 className="text-sm md:text-base font-bold text-[#214F3C] leading-snug">
-                    {step.title}
+                    {stepTitle}
                   </h2>
 
                   <p className="text-xs md:text-sm text-[#65766C] mt-1.5 leading-relaxed">
-                    {step.description}
+                    {stepDescription}
                   </p>
 
                   <div className="mt-3 flex items-center justify-between">
@@ -398,7 +418,10 @@ function RoadmapScreen() {
                           : "text-[#216A4C] hover:text-[#B28A43] cursor-pointer"
                       }`}
                     >
-                      <span>{isLocked ? "Terkunci" : step.actionLabel}</span>
+                      <span>
+                        {isLocked ? "Terkunci" : stepActionLabel}
+                      </span>
+
                       {isLocked ? null : <ArrowRight size={13} />}
                     </button>
                   </div>
@@ -429,11 +452,11 @@ function RoadmapScreen() {
                         type="button"
                         disabled={isLocked}
                         onClick={() => handleOpenStep(step, isLocked)}
-                        aria-label={`${step.title} - ${statusLabel}`}
+                        aria-label={`${stepTitle} - ${statusLabel}`}
                         title={
                           isLocked
                             ? "Selesaikan tahap sebelumnya terlebih dahulu."
-                            : step.title
+                            : stepTitle
                         }
                         className={`w-15 h-15 sm:w-17 sm:h-17 md:w-21 md:h-21 rounded-full border-2 flex items-center justify-center font-bold text-xl md:text-2xl shadow-md transition-all ${
                           isLocked
@@ -480,8 +503,8 @@ function RoadmapScreen() {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-[#6C7470]">
-                Semua materi, kuis, dan proyek pada keterampilan ini sudah
-                berhasil kamu selesaikan.
+                Semua materi, kuis, dan proyek mandiri pada keterampilan ini
+                telah berhasil kamu selesaikan.
               </p>
             </div>
           )}
