@@ -63,7 +63,6 @@ MaxSkills adalah platform pembelajaran online yang dirancang untuk membantu peng
 **Backend:**
 - **Supabase** - Backend-as-a-Service (PostgreSQL database, authentication, storage)
 - **Supabase Auth** - Manajemen user authentication dan authorization
-- **Supabase Storage** - File storage untuk gambar dan dokumen
 
 **Additional Libraries:**
 - **Axios** - HTTP client untuk API requests
