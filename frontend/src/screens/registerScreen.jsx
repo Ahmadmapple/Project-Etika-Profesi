@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   UserRound,
   Mail,
@@ -7,124 +6,29 @@ import {
   EyeOff,
   ArrowLeft,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { Link, useNavigate } from "react-router-dom";
-import { supabase } from "../lib/supabase";
+import { useRegister } from "../hooks/useRegister";
 
 import logo from "../assets/Logo_utama_MaxSkills-removebg-preview 1.png";
 import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
 
 function RegisterScreen() {
-  const navigate = useNavigate();
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [nameError, setNameError] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [confirmPasswordError, setConfirmPasswordError] = useState("");
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  // Proses registrasi
-  const handleRegister = async (e) => {
-    e.preventDefault();
-
-    setErrorMessage("");
-    setNameError("");
-    setEmailError("");
-    setPasswordError("");
-    setConfirmPasswordError("");
-
-    const trimmedName = name.trim();
-
-    // Validasi nama
-    if (!trimmedName) {
-      setNameError("Nama wajib diisi.");
-      return;
-    }
-
-    if (trimmedName.length < 2) {
-      setNameError("Nama minimal 2 karakter.");
-      return;
-    }
-
-    if (trimmedName.length > 70) {
-      setNameError("Nama maksimal 70 karakter.");
-      return;
-    }
-
-    // Validasi email
-    if (!email.trim()) {
-      setEmailError("Email wajib diisi.");
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setEmailError("Format email tidak valid.");
-      return;
-    }
-
-    // Validasi password
-    if (password.length < 8) {
-      setPasswordError("Password minimal 8 karakter.");
-      return;
-    }
-
-    // Validasi konfirmasi password
-    if (!confirmPassword) {
-      setConfirmPasswordError("Konfirmasi password wajib diisi.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setConfirmPasswordError("Konfirmasi password tidak cocok.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      const { error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password: password,
-        options: {
-          data: {
-            full_name: trimmedName,
-          },
-          emailRedirectTo: `${window.location.origin}/verify-success`,
-        },
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      // Bersihkan password setelah registrasi berhasil
-      setPassword("");
-      setConfirmPassword("");
-
-      // Arahkan ke halaman verifikasi email
-      navigate("/verify-email", {
-        state: {
-          email: email.trim(),
-        },
-      });
-    } catch (error) {
-      console.error("Register error:", error);
-
-      setErrorMessage(error.message || "Terjadi kesalahan saat membuat akun.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    name, setName,
+    email, setEmail,
+    password, setPassword,
+    confirmPassword, setConfirmPassword,
+    showPassword, setShowPassword,
+    showConfirmPassword, setShowConfirmPassword,
+    nameError, setNameError,
+    emailError, setEmailError,
+    passwordError, setPasswordError,
+    confirmPasswordError, setConfirmPasswordError,
+    loading,
+    errorMessage, setErrorMessage,
+    handleRegister,
+  } = useRegister();
 
   return (
     <div className="relative w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
@@ -201,7 +105,6 @@ function RegisterScreen() {
                   />
                 </div>
 
-                {/* Help Text Nama */}
                 {nameError ? (
                   <p className="ml-1 text-[10px] text-red-600">{nameError}</p>
                 ) : (
@@ -272,14 +175,11 @@ function RegisterScreen() {
                     className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                   />
 
-                  {/* Toggle Password */}
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={
-                      showPassword
-                        ? "Sembunyikan password"
-                        : "Tampilkan password"
+                      showPassword ? "Sembunyikan password" : "Tampilkan password"
                     }
                     disabled={loading}
                     className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-5 rounded-md bg-[#216A4C] text-white hover:bg-[#174D37] transition-colors cursor-pointer disabled:opacity-60"
@@ -288,19 +188,12 @@ function RegisterScreen() {
                   </button>
                 </div>
 
-                {/* Help Text Password */}
                 {passwordError ? (
-                  <p
-                    id="password-help"
-                    className="ml-1 text-[10px] text-red-600"
-                  >
+                  <p id="password-help" className="ml-1 text-[10px] text-red-600">
                     {passwordError}
                   </p>
                 ) : (
-                  <p
-                    id="password-help"
-                    className="ml-1 text-[10px] text-[#8A948E]"
-                  >
+                  <p id="password-help" className="ml-1 text-[10px] text-[#8A948E]">
                     Gunakan password minimal 8 karakter.
                   </p>
                 )}
@@ -331,7 +224,6 @@ function RegisterScreen() {
                     className="w-full h-9 rounded-lg border border-gray-300 pl-9 pr-12 text-sm outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                   />
 
-                  {/* Toggle Confirm Password */}
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
@@ -351,7 +243,6 @@ function RegisterScreen() {
                   </button>
                 </div>
 
-                {/* Error Konfirmasi Password */}
                 {confirmPasswordError && (
                   <p className="ml-1 text-[10px] text-red-600">
                     {confirmPasswordError}
@@ -359,7 +250,7 @@ function RegisterScreen() {
                 )}
               </div>
 
-              {/* Pesan Error */}
+              {/* Pesan Error Global */}
               {errorMessage && (
                 <p role="alert" className="text-sm text-red-600 text-center">
                   {errorMessage}

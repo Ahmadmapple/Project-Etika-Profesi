@@ -1,7 +1,9 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
+
 import NavBar from "../components/navbar";
+import { useCatalogFilter } from "../hooks/useCatalogFilter";
+
 import skillExcel from "../assets/skillExcel.png";
 import skillCapcut from "../assets/skillCapcut.png";
 import skillCanva from "../assets/skillCanva.png";
@@ -40,25 +42,15 @@ const CATALOG_SKILLS = [
 
 function CatalogScreen() {
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const {
+    searchQuery,
+    setSearchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    filteredSkills,
+  } = useCatalogFilter(CATALOG_SKILLS);
 
-  const filteredSkills = CATALOG_SKILLS.filter((skill) => {
-    const matchesCategory =
-      selectedCategory === "Semua" || skill.category === selectedCategory;
-    const keyword = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      keyword === "" ||
-      skill.title.toLowerCase().includes(keyword) ||
-      skill.description.toLowerCase().includes(keyword) ||
-      skill.category.toLowerCase().includes(keyword);
-
-    return matchesCategory && matchesSearch;
-  });
-
-  const handleOpenSkill = (route) => {
-    navigate(route);
-  };
+  const handleOpenSkill = (route) => navigate(route);
 
   return (
     <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
@@ -71,19 +63,21 @@ function CatalogScreen() {
             Temukan <span className="text-[#FFCB0D]"> Skill mu </span> dari
             sekarang
           </h1>
+
           <p className="text-xs md:text-sm text-white/90 mt-1.5 max-w-2xl leading-relaxed">
             Pilih keterampilan praktis yang paling sesuai dengan kebutuhan
             kariermu dan mulai belajar secara bertahap melalui roadmap terarah.
           </p>
         </section>
 
-        {/* Kotak Pencarian (Lebar mengikuti kotak hijau di atas) */}
+        {/* Pencarian dan Filter */}
         <section className="space-y-4">
           <div className="relative w-full">
             <Search
               size={18}
               className="absolute left-4 top-1/2 -translate-y-1/2 text-[#6C7470]"
             />
+
             <input
               type="text"
               value={searchQuery}
@@ -93,7 +87,6 @@ function CatalogScreen() {
             />
           </div>
 
-          {/* Filter Kategori (Lebar merata mengikuti baris penuh) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full">
             {CATEGORIES.map((category) => {
               const isActive = selectedCategory === category;
@@ -124,7 +117,6 @@ function CatalogScreen() {
                   key={skill.id}
                   className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col h-full group"
                 >
-                  {/* Skill Image */}
                   <div className="w-full h-45 shrink-0 bg-gray-100 overflow-hidden">
                     <img
                       src={skill.image}
@@ -133,24 +125,19 @@ function CatalogScreen() {
                     />
                   </div>
 
-                  {/* Skill Information */}
                   <div className="p-4 flex flex-col flex-1">
-                    {/* Category Badge */}
                     <span className="inline-block w-fit text-[11px] font-semibold px-2.5 py-0.5 rounded-sm bg-[#214F3C]/10 text-[#214F3C]">
                       {skill.category}
                     </span>
 
-                    {/* Skill Title */}
                     <h2 className="text-base font-semibold text-[#1E2923] mt-2">
                       {skill.title}
                     </h2>
 
-                    {/* Skill Description */}
                     <p className="text-xs text-[#6C7470] mt-1.5 leading-relaxed">
                       {skill.description}
                     </p>
 
-                    {/* Start Learning Button */}
                     <button
                       type="button"
                       onClick={() => handleOpenSkill(skill.route)}

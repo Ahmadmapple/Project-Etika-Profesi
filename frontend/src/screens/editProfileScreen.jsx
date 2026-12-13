@@ -1,76 +1,28 @@
-import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { ArrowLeft, UserRound, Save } from "lucide-react";
 
 import NavBar from "../components/navbar";
 import { useAuthUser } from "../hooks/useAuthUser";
-import { supabase } from "../lib/supabase";
+import { useEditProfile } from "../hooks/useEditProfile";
 
 function EditProfileScreen() {
   const { user, loading: authLoading } = useAuthUser();
-  const [nameError, setNameError] = useState("");
 
-  const [fullName, setFullName] = useState(null);
-  const currentFullName = fullName ?? user?.user_metadata?.full_name ?? "";
-  const [saving, setSaving] = useState(false);
+  const {
+    fullName,
+    setFullName,
+    nameError,
+    setNameError,
+    saving,
+    errorMessage,
+    setErrorMessage,
+    successMessage,
+    setSuccessMessage,
+    handleBlur,
+    handleSaveProfile,
+  } = useEditProfile(user);
 
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-
-  // Menyimpan perubahan profil
-  const handleSaveProfile = async (e) => {
-    e.preventDefault();
-
-    setErrorMessage("");
-    setSuccessMessage("");
-    setNameError("");
-
-    // Validasi nama
-    if (!currentFullName.trim()) {
-      setNameError("Nama wajib diisi.");
-      return;
-    }
-
-    if (currentFullName.trim().length < 2) {
-      setNameError("Nama minimal 2 karakter.");
-      return;
-    }
-
-    if (currentFullName.trim().length > 70) {
-      setNameError("Nama maksimal 70 karakter.");
-      return;
-    }
-
-    try {
-      setSaving(true);
-
-      const { data, error } = await supabase.auth.updateUser({
-        data: {
-          ...(user.user_metadata ?? {}),
-          full_name: currentFullName.trim(),
-        },
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      // Perbarui nama pada input
-      setFullName(data.user.user_metadata.full_name);
-
-      setSuccessMessage("Profil berhasil diperbarui.");
-    } catch (error) {
-      console.error("Edit profile error:", error);
-
-      setErrorMessage(
-        error.message || "Terjadi kesalahan saat memperbarui profil.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Menunggu data pengguna
+  // Menunggu data pengguna.
   if (authLoading) {
     return (
       <div className="min-h-screen bg-linear-41 from-white to-gray-300">
@@ -82,7 +34,7 @@ function EditProfileScreen() {
     );
   }
 
-  // Pengguna yang belum login diarahkan ke Login
+  // Pengguna yang belum login diarahkan ke Login.
   if (!user) {
     return <Navigate to="/login" replace />;
   }
@@ -159,24 +111,14 @@ function EditProfileScreen() {
                   placeholder="Masukkan nama lengkap"
                   autoComplete="name"
                   maxLength={70}
-                  value={currentFullName}
+                  value={fullName}
                   onChange={(e) => {
                     setFullName(e.target.value);
                     setNameError("");
                     setErrorMessage("");
                     setSuccessMessage("");
                   }}
-                  onBlur={() => {
-                    if (!currentFullName.trim()) {
-                      setNameError("Nama wajib diisi");
-                    } else if (currentFullName.trim().length < 2) {
-                      setNameError("Nama minimal 2 karakter");
-                    } else if (currentFullName.trim().length > 70) {
-                      setNameError("Nama maksimal 70 karakter");
-                    } else {
-                      setNameError("");
-                    }
-                  }}
+                  onBlur={handleBlur}
                   disabled={saving}
                   aria-invalid={!!nameError}
                   className={`w-full rounded-lg border pl-11 pr-4 py-3 text-sm outline-none focus:ring-2 transition disabled:bg-gray-100 ${
@@ -187,7 +129,6 @@ function EditProfileScreen() {
                 />
               </div>
 
-              {/* Error Text */}
               {nameError ? (
                 <p className="text-xs text-red-600 ml-1">{nameError}</p>
               ) : (
@@ -223,8 +164,8 @@ function EditProfileScreen() {
                 type="submit"
                 disabled={
                   saving ||
-                  !currentFullName.trim() ||
-                  currentFullName.trim() ===
+                  !fullName.trim() ||
+                  fullName.trim() ===
                     (user.user_metadata?.full_name ?? "").trim()
                 }
                 className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] hover:from-[#A98235] hover:via-[#D1AC48] hover:to-[#A98235] text-white text-sm font-semibold shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"

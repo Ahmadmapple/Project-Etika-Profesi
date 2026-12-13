@@ -1,11 +1,10 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 import NavBar from "../components/navbar";
 import { useAuthUser } from "../hooks/useAuthUser";
-import { supabase } from "../lib/supabase";
-import { ROADMAP_BY_SKILL } from "../data/roadmapData";
+import { useRoadmapProgress } from "../hooks/useRoadmapProgress";
 
 // ==========================================
 // KONEKTOR ANTAR TAHAP
@@ -62,7 +61,7 @@ function DiagonalDotConnector({ fromRightToLeft }) {
 }
 
 // ==========================================
-// ROADMAP
+// ROADMAP SCREEN
 // ==========================================
 
 function RoadmapScreen() {
@@ -72,74 +71,23 @@ function RoadmapScreen() {
   const { user, loading: authLoading } = useAuthUser();
   const userId = user?.id;
 
-  const currentSkill = ROADMAP_BY_SKILL[skillId];
-
-  const [progressSnapshot, setProgressSnapshot] = useState(null);
-  const [progressError, setProgressError] = useState(null);
-  const [retryVersion, setRetryVersion] = useState(0);
-
-  // ==========================================
-  // MEMUAT PROGRESS DARI SUPABASE
-  // ==========================================
-
-  useEffect(() => {
-    if (authLoading || !userId || !currentSkill) return;
-
-    let cancelled = false;
-
-    async function loadProgress() {
-      try {
-        const [stageResult, quizResult] = await Promise.all([
-          supabase
-            .from("user_stage_progress")
-            .select("stage_code, status")
-            .eq("user_id", userId)
-            .eq("skill_slug", skillId),
-
-          supabase
-            .from("quiz_attempts")
-            .select("quiz_code, is_passed, status")
-            .eq("user_id", userId)
-            .eq("status", "completed")
-            .eq("is_passed", true),
-        ]);
-
-        if (stageResult.error) throw stageResult.error;
-        if (quizResult.error) throw quizResult.error;
-
-        if (cancelled) return;
-
-        setProgressSnapshot({
-          skillId,
-          stageRows: stageResult.data || [],
-          passedQuizIds: (quizResult.data || []).map(
-            (attempt) => attempt.quiz_code,
-          ),
-        });
-
-        setProgressError(null);
-      } catch (error) {
-        console.error("Gagal memuat progress roadmap:", error);
-
-        if (!cancelled) {
-          setProgressError({
-            skillId,
-            message:
-              "Progress roadmap gagal dimuat. Periksa koneksi internet dan coba lagi.",
-          });
-        }
-      }
-    }
-
-    loadProgress();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authLoading, userId, skillId, currentSkill, retryVersion]);
+  const {
+    currentSkill,
+    steps,
+    rawCompletedIds,
+    currentStageIndex,
+    isStepLocked,
+    completedCount,
+    totalSteps,
+    progressPercent,
+    handleOpenStep,
+    retryLoad,
+    isLoading,
+    loadError,
+  } = useRoadmapProgress(skillId, userId, authLoading);
 
   // ==========================================
-  // VALIDASI LOGIN DAN LOADING
+  // VALIDASI DAN LOADING
   // ==========================================
 
   if (!currentSkill) {
@@ -158,12 +106,7 @@ function RoadmapScreen() {
     return <Navigate to="/login" replace />;
   }
 
-  const currentLoadError =
-    progressError?.skillId === skillId ? progressError.message : "";
-
-  const hasCurrentSnapshot = progressSnapshot?.skillId === skillId;
-
-  if (!hasCurrentSnapshot && !currentLoadError) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-linear-41 from-white to-[#CED5D5] flex items-center justify-center font-sans">
         <p className="text-sm text-[#6C7470]">Memuat progress belajar...</p>
@@ -171,7 +114,7 @@ function RoadmapScreen() {
     );
   }
 
-  if (currentLoadError) {
+  if (loadError) {
     return (
       <div className="min-h-screen bg-linear-41 from-white to-[#CED5D5] flex items-center justify-center px-5 font-sans">
         <div className="w-full max-w-md rounded-xl border border-[#E4E8E5] bg-white p-7 text-center shadow-sm">
@@ -179,16 +122,11 @@ function RoadmapScreen() {
             Progress gagal dimuat
           </h2>
 
-          <p className="mt-3 text-sm leading-6 text-[#6C7470]">
-            {currentLoadError}
-          </p>
+          <p className="mt-3 text-sm leading-6 text-[#6C7470]">{loadError}</p>
 
           <button
             type="button"
-            onClick={() => {
-              setProgressError(null);
-              setRetryVersion((prev) => prev + 1);
-            }}
+            onClick={retryLoad}
             className="mt-5 rounded-lg bg-[#214F3C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#163C2D]"
           >
             Coba lagi
@@ -197,73 +135,6 @@ function RoadmapScreen() {
       </div>
     );
   }
-
-  // ==========================================
-  // MENGOLAH STATUS TAHAP
-  // ==========================================
-
-  const steps = currentSkill.steps;
-
-  const stageProgressMap = new Map(
-    progressSnapshot.stageRows.map((item) => [item.stage_code, item.status]),
-  );
-
-  const passedQuizIds = new Set(progressSnapshot.passedQuizIds);
-
-  // Kuis hanya dianggap selesai jika pengguna berhasil lulus.
-  const rawCompletedIds = new Set(
-    steps
-      .filter((step) => {
-        if (step.isQuiz) {
-          return passedQuizIds.has(step.id);
-        }
-
-        return stageProgressMap.get(step.id) === "completed";
-      })
-      .map((step) => step.id),
-  );
-
-  // Tahap pertama yang belum selesai menjadi tahap aktif.
-  const currentStageIndex = steps.findIndex(
-    (step) => !rawCompletedIds.has(step.id),
-  );
-
-  // Tahap setelah tahap aktif akan terkunci.
-  const isStepLocked = (idx) => {
-    return currentStageIndex !== -1 && idx > currentStageIndex;
-  };
-
-  // Tahap selesai yang valid.
-  const completedIds = steps
-    .filter((step, idx) => !isStepLocked(idx) && rawCompletedIds.has(step.id))
-    .map((step) => step.id);
-
-  const completedCount = completedIds.length;
-  const totalSteps = steps.length;
-
-  const progressPercent = totalSteps
-    ? Math.round((completedCount / totalSteps) * 100)
-    : 0;
-
-  // ==========================================
-  // MEMBUKA TAHAP
-  // ==========================================
-
-  const handleOpenStep = (step, isLocked) => {
-    if (isLocked) return;
-
-    if (step.isFinal) {
-      navigate(`/project/${skillId}`);
-      return;
-    }
-
-    if (step.isQuiz) {
-      navigate(`/roadmap/${skillId}/quiz/${step.id}`);
-      return;
-    }
-
-    navigate(`/roadmap/${skillId}/${step.id}`);
-  };
 
   // ==========================================
   // TAMPILAN ROADMAP
@@ -334,22 +205,11 @@ function RoadmapScreen() {
               const isLocked = isStepLocked(idx);
               const isLast = idx === totalSteps - 1;
 
-              // ==========================================
-              // PENYESUAIAN TAMPILAN PROYEK MANDIRI
-              // ==========================================
-
-              const stepType = step.isFinal
-                ? "PROYEK MANDIRI"
-                : step.type;
-
-              const stepTitle = step.isFinal
-                ? "Proyek Mandiri"
-                : step.title;
-
+              const stepType = step.isFinal ? "PROYEK MANDIRI" : step.type;
+              const stepTitle = step.isFinal ? "Proyek Mandiri" : step.title;
               const stepDescription = step.isFinal
                 ? "Terapkan keterampilan yang telah dipelajari melalui proyek mandiri. Kerjakan sesuai panduan dan gunakan checklist untuk memantau proses pengerjaan. Hasil proyek dapat disimpan sebagai portofolio pribadi."
                 : step.description;
-
               const stepActionLabel = step.isFinal
                 ? "Lihat Proyek Mandiri"
                 : step.actionLabel;
@@ -418,10 +278,7 @@ function RoadmapScreen() {
                           : "text-[#216A4C] hover:text-[#B28A43] cursor-pointer"
                       }`}
                     >
-                      <span>
-                        {isLocked ? "Terkunci" : stepActionLabel}
-                      </span>
-
+                      <span>{isLocked ? "Terkunci" : stepActionLabel}</span>
                       {isLocked ? null : <ArrowRight size={13} />}
                     </button>
                   </div>

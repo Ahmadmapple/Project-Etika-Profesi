@@ -1,72 +1,23 @@
-import { useState } from "react";
 import { Mail, LockKeyhole, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
 
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { supabase } from "../lib/supabase";
+import { useLogin } from "../hooks/useLogin";
 
 import logo from "../assets/Logo_utama_MaxSkills-removebg-preview 1.png";
 import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
 
 function LoginScreen() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-
-    setErrorMessage("");
-
-    try {
-      setLoading(true);
-
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password: password,
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      // Pastikan autentikasi berhasil
-      if (!data.user) {
-        throw new Error("Gagal mendapatkan informasi akun.");
-      }
-
-      // Bersihkan password
-      setPassword("");
-
-      // Kembali ke halaman yang sebelumnya ingin diakses
-      navigate(location.state?.from || "/", {
-        replace: true,
-      });
-    } catch (error) {
-      console.error("Login error:", error);
-
-      // Penanganan akun yang belum diverifikasi
-      if (
-        error.code === "email_not_confirmed" ||
-        error.message?.toLowerCase().includes("email not confirmed")
-      ) {
-        setErrorMessage(
-          "Email kamu belum diverifikasi. Silakan periksa email dan lakukan verifikasi terlebih dahulu.",
-        );
-      } else if (error.code === "invalid_credentials") {
-        setErrorMessage("Email atau password yang kamu masukkan salah.");
-      } else {
-        setErrorMessage(error.message || "Terjadi kesalahan saat masuk.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    showPassword,
+    setShowPassword,
+    loading,
+    errorMessage,
+    handleLogin,
+  } = useLogin();
 
   return (
     <div className="relative w-full min-h-screen bg-linear-41 from-white to-gray-300 overflow-hidden">
@@ -149,7 +100,6 @@ function LoginScreen() {
                   className="w-full rounded-lg border border-gray-300 pl-11 pr-14 py-3 outline-none focus:border-[#A99A71] focus:ring-2 focus:ring-[#EEE4B3] disabled:bg-gray-100"
                 />
 
-                {/* Toggle Password */}
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -163,7 +113,7 @@ function LoginScreen() {
                 </button>
               </div>
 
-              {/* Forgot Password */}
+              {/* Lupa Password */}
               <div className="text-right">
                 <Link
                   to="/forgot-password"

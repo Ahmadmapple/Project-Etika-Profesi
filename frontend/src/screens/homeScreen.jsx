@@ -1,4 +1,3 @@
-import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import NavBar from "../components/navbar";
@@ -7,15 +6,13 @@ import skillCapcut from "../assets/skillCapcut.png";
 import skillCanva from "../assets/skillCanva.png";
 
 import { useAuthUser } from "../hooks/useAuthUser";
-import { supabase } from "../lib/supabase";
-import { ROADMAP_BY_SKILL } from "../data/roadmapData";
+import { useUserProgress } from "../hooks/useUserProgress";
 import LearningProgress from "../components/learningProgress";
 
 const SKILLS_DATA = [
   {
     id: "excel",
     title: "Mahir Microsoft Excel",
-    continueSubtitle: "Mulai perjalanan belajar Anda",
     description:
       "Kuasai Microsoft Excel, pengolahan data, dan rumus untuk kebutuhan kerja.",
     image: skillExcel,
@@ -24,7 +21,6 @@ const SKILLS_DATA = [
   {
     id: "capcut",
     title: "Kuasai CapCut",
-    continueSubtitle: "Mulai perjalanan belajar Anda",
     description:
       "Bangun komunikasi yang efektif dan percaya diri di tempat kerja.",
     image: skillCapcut,
@@ -33,7 +29,6 @@ const SKILLS_DATA = [
   {
     id: "canva",
     title: "Pandai Desain Canva",
-    continueSubtitle: "Mulai perjalanan belajar Anda",
     description: "Pelajari dasar desain grafis dan buat karya yang menarik.",
     image: skillCanva,
     route: "/roadmap/canva",
@@ -43,137 +38,12 @@ const SKILLS_DATA = [
 function HomeScreen() {
   const navigate = useNavigate();
   const { user, fullName, loading } = useAuthUser();
+  const { learningSkills, loading: progressLoading } = useUserProgress(
+    user?.id,
+    loading,
+  );
 
-  const [progressData, setProgressData] = useState(null);
-
-  // Ambil progress materi dan kuis milik pengguna.
-  useEffect(() => {
-    if (loading || !user?.id) return;
-
-    let isCancelled = false;
-
-    const loadProgress = async () => {
-      try {
-        const [stageResult, quizResult] = await Promise.all([
-          supabase
-            .from("user_stage_progress")
-            .select("skill_slug, stage_code, status")
-            .eq("user_id", user.id),
-
-          supabase
-            .from("quiz_attempts")
-            .select("quiz_code, is_passed, status")
-            .eq("user_id", user.id),
-        ]);
-
-        if (isCancelled) return;
-
-        if (stageResult.error) {
-          throw stageResult.error;
-        }
-
-        if (quizResult.error) {
-          throw quizResult.error;
-        }
-
-        setProgressData({
-          userId: user.id,
-          stageRows: stageResult.data ?? [],
-          quizRows: quizResult.data ?? [],
-        });
-      } catch (error) {
-        console.error("Gagal mengambil progress belajar:", error);
-
-        if (!isCancelled) {
-          setProgressData({
-            userId: user.id,
-            stageRows: [],
-            quizRows: [],
-          });
-        }
-      }
-    };
-
-    loadProgress();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [loading, user?.id]);
-
-  // Hitung progress setiap skill berdasarkan tahap yang sudah selesai.
-  const learningSkills = useMemo(() => {
-    if (!progressData || progressData.userId !== user?.id) {
-      return [];
-    }
-
-    const completedStageKeys = new Set(
-      progressData.stageRows
-        .filter((row) => row.status === "completed")
-        .map((row) => `${row.skill_slug}:${row.stage_code}`),
-    );
-
-    const passedQuizCodes = new Set(
-      progressData.quizRows
-        .filter((row) => row.status === "completed" && row.is_passed === true)
-        .map((row) => row.quiz_code),
-    );
-
-    return SKILLS_DATA.flatMap((skill) => {
-      const steps = ROADMAP_BY_SKILL[skill.id]?.steps ?? [];
-
-      if (steps.length === 0) return [];
-
-      const isStepCompleted = (step) => {
-        if (step.isQuiz) {
-          return passedQuizCodes.has(step.id);
-        }
-
-        return completedStageKeys.has(`${skill.id}:${step.id}`);
-      };
-
-      const completedCount = steps.filter(isStepCompleted).length;
-
-      if (completedCount === 0 || completedCount === steps.length) {
-        return [];
-      }
-
-      const currentStage = steps.find((step) => !isStepCompleted(step));
-
-      const percent = Math.round((completedCount / steps.length) * 100);
-
-      // Tentukan halaman tujuan berdasarkan tahap berikutnya.
-      let continueRoute = skill.route;
-
-      if (currentStage) {
-        if (currentStage.isFinal) {
-          // Jika tahap berikutnya adalah project akhir.
-          continueRoute = `/project/${skill.id}`;
-        } else if (currentStage.isQuiz) {
-          // Jika tahap berikutnya adalah kuis.
-          continueRoute = `/roadmap/${skill.id}/quiz/${currentStage.id}`;
-        } else {
-          // Jika tahap berikutnya adalah materi.
-          continueRoute = `/roadmap/${skill.id}/${currentStage.id}`;
-        }
-      }
-
-      return [
-        {
-          ...skill,
-          percent,
-          completedCount,
-          totalStages: steps.length,
-          currentStage,
-          continueRoute,
-        },
-      ];
-    });
-  }, [progressData, user?.id]);
-
-  const handleOpenSkill = (route) => {
-    navigate(route);
-  };
+  const handleOpenSkill = (route) => navigate(route);
 
   return (
     <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
@@ -208,7 +78,7 @@ function HomeScreen() {
         {user && (
           <LearningProgress
             skills={learningSkills}
-            loading={progressData?.userId !== user.id}
+            loading={progressLoading}
             onOpenSkill={handleOpenSkill}
           />
         )}

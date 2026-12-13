@@ -1,11 +1,9 @@
-
-import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Download, CheckCircle2 } from "lucide-react";
 
 import NavBar from "../components/navbar";
 import { useAuthUser } from "../hooks/useAuthUser";
-import { supabase } from "../lib/supabase";
+import { useProject } from "../hooks/useProject";
 
 import { PROJECT_DATA } from "../data/projectData";
 import { ROADMAP_BY_SKILL } from "../data/roadmapData";
@@ -19,255 +17,31 @@ function ProjectScreen() {
 
   const project = PROJECT_DATA[skillId];
   const skill = ROADMAP_BY_SKILL[skillId];
+  const finalStepIndex = skill?.steps.findIndex((step) => step.isFinal) ?? -1;
+  const finalStep = finalStepIndex >= 0 ? skill.steps[finalStepIndex] : null;
 
-  const finalStepIndex =
-    skill?.steps.findIndex((step) => step.isFinal) ?? -1;
-
-  const finalStep =
-    finalStepIndex >= 0 ? skill.steps[finalStepIndex] : null;
-
-  // ==========================================
-  // STATE
-  // ==========================================
-
-  const [progressData, setProgressData] = useState(null);
-  const [loadError, setLoadError] = useState("");
-  const [retryVersion, setRetryVersion] = useState(0);
-
-  const [checkedIds, setCheckedIds] = useState([]);
-  const [isCompleted, setIsCompleted] = useState(false);
-
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
-
-  // ==========================================
-  // MEMUAT PROGRESS DAN VALIDASI AKSES
-  // ==========================================
-
-  useEffect(() => {
-    if (authLoading || !userId || !project || !skill || !finalStep) {
-      return;
-    }
-
-    let cancelled = false;
-
-    async function loadProjectProgress() {
-      try {
-        const quizCodes = skill.steps
-          .filter((step) => step.isQuiz && !step.isFinal)
-          .map((step) => step.id);
-
-        const [stageResult, quizResult] = await Promise.all([
-          supabase
-            .from("user_stage_progress")
-            .select("stage_code, status, checked_project_items, completed_at")
-            .eq("user_id", userId)
-            .eq("skill_slug", skillId),
-
-          quizCodes.length > 0
-            ? supabase
-                .from("quiz_attempts")
-                .select("quiz_code")
-                .eq("user_id", userId)
-                .eq("status", "completed")
-                .eq("is_passed", true)
-                .in("quiz_code", quizCodes)
-            : Promise.resolve({
-                data: [],
-                error: null,
-              }),
-        ]);
-
-        if (stageResult.error) throw stageResult.error;
-        if (quizResult.error) throw quizResult.error;
-
-        if (cancelled) return;
-
-        const stageRows = stageResult.data || [];
-
-        const passedQuizIds = new Set(
-          (quizResult.data || []).map((item) => item.quiz_code),
-        );
-
-        const stageStatusMap = new Map(
-          stageRows.map((item) => [item.stage_code, item.status]),
-        );
-
-        // Pastikan seluruh materi dan kuis sebelumnya selesai.
-        const prerequisitesCompleted = skill.steps
-          .slice(0, finalStepIndex)
-          .every((step) => {
-            if (step.isQuiz) {
-              return passedQuizIds.has(step.id);
-            }
-
-            return stageStatusMap.get(step.id) === "completed";
-          });
-
-        if (!prerequisitesCompleted) {
-          setProgressData({
-            skillId,
-            isUnlocked: false,
-          });
-          return;
-        }
-
-        const projectRow = stageRows.find(
-          (item) => item.stage_code === finalStep.id,
-        );
-
-        const validChecklistIds = new Set(
-          project.checklist.map((item) => item.id),
-        );
-
-        const savedIds = Array.isArray(projectRow?.checked_project_items)
-          ? projectRow.checked_project_items.filter((id) =>
-              validChecklistIds.has(id),
-            )
-          : [];
-
-        setCheckedIds(savedIds);
-        setIsCompleted(projectRow?.status === "completed");
-
-        setProgressData({
-          skillId,
-          isUnlocked: true,
-        });
-
-        setLoadError("");
-      } catch (error) {
-        console.error("Gagal memuat progress proyek mandiri:", error);
-
-        if (!cancelled) {
-          setLoadError(
-            "Progress proyek mandiri gagal dimuat. Silakan coba lagi.",
-          );
-        }
-      }
-    }
-
-    loadProjectProgress();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    authLoading,
-    userId,
-    project,
-    skill,
+  const {
+    progressData,
+    loadError,
+    checkedIds,
+    isCompleted,
+    isSaving,
+    saveError,
+    completedCount,
+    allChecked,
+    progressPercent,
+    handleChecklistChange,
+    handleCompleteProject,
+    retryLoad,
+  } = useProject({
     skillId,
+    userId,
+    authLoading,
+    skill,
+    project,
     finalStep,
     finalStepIndex,
-    retryVersion,
-  ]);
-
-  // ==========================================
-  // PROGRESS CHECKLIST
-  // ==========================================
-
-  const completedCount = useMemo(
-    () => checkedIds.length,
-    [checkedIds],
-  );
-
-  const allChecked =
-    project?.checklist?.length > 0 &&
-    project.checklist.every((item) => checkedIds.includes(item.id));
-
-  const progressPercent = project?.checklist?.length
-    ? Math.round((completedCount / project.checklist.length) * 100)
-    : 0;
-
-  // ==========================================
-  // MENYIMPAN CHECKLIST
-  // ==========================================
-
-  const handleChecklistChange = async (id, checked) => {
-    if (isSaving || isCompleted) return;
-
-    const nextIds = checked
-      ? [...new Set([...checkedIds, id])]
-      : checkedIds.filter((itemId) => itemId !== id);
-
-    setIsSaving(true);
-    setSaveError("");
-
-    try {
-      const { error } = await supabase.from("user_stage_progress").upsert(
-        {
-          user_id: userId,
-          skill_slug: skillId,
-          stage_code: finalStep.id,
-          checked_project_items: nextIds,
-          status: "in_progress",
-          completed_at: null,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "user_id,skill_slug,stage_code",
-        },
-      );
-
-      if (error) throw error;
-
-      setCheckedIds(nextIds);
-    } catch (error) {
-      console.error("Gagal menyimpan checklist:", error);
-
-      setSaveError(
-        "Progress checklist gagal disimpan. Periksa koneksi internet dan coba lagi.",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // ==========================================
-  // MENYELESAIKAN PROYEK MANDIRI
-  // ==========================================
-
-  const handleCompleteProject = async () => {
-    if (!allChecked || isSaving || isCompleted) return;
-
-    setIsSaving(true);
-    setSaveError("");
-
-    const completionTime = new Date().toISOString();
-
-    try {
-      const { error } = await supabase.from("user_stage_progress").upsert(
-        {
-          user_id: userId,
-          skill_slug: skillId,
-          stage_code: finalStep.id,
-          checked_project_items: project.checklist.map((item) => item.id),
-          status: "completed",
-          completed_at: completionTime,
-          updated_at: completionTime,
-        },
-        {
-          onConflict: "user_id,skill_slug,stage_code",
-        },
-      );
-
-      if (error) throw error;
-
-      setIsCompleted(true);
-
-      navigate(`/roadmap/${skillId}`, {
-        replace: true,
-      });
-    } catch (error) {
-      console.error("Gagal menyelesaikan proyek mandiri:", error);
-
-      setSaveError(
-        "Proyek mandiri gagal ditandai selesai. Silakan coba kembali.",
-      );
-    } finally {
-      setIsSaving(false);
-    }
-  };
+  });
 
   // ==========================================
   // VALIDASI HALAMAN
@@ -326,10 +100,7 @@ function ProjectScreen() {
 
           <button
             type="button"
-            onClick={() => {
-              setLoadError("");
-              setRetryVersion((prev) => prev + 1);
-            }}
+            onClick={retryLoad}
             className="mt-5 rounded-lg bg-[#214F3C] px-5 py-2.5 text-sm font-semibold text-white"
           >
             Coba lagi
@@ -481,11 +252,7 @@ function ProjectScreen() {
 
                 <p className="text-xs font-semibold text-[#214F3C] mt-4 pt-3 border-t border-[#E5EAE6] text-right">
                   Total bobot panduan:{" "}
-                  {project.rubric.reduce(
-                    (sum, item) => sum + item.weight,
-                    0,
-                  )}
-                  %
+                  {project.rubric.reduce((sum, item) => sum + item.weight, 0)}%
                 </p>
               </div>
             </section>
@@ -571,8 +338,8 @@ function ProjectScreen() {
                   </div>
 
                   <p className="text-xs text-[#527B61] leading-relaxed mt-2">
-                    Kamu telah menyelesaikan seluruh langkah proyek ini.
-                    Simpan hasil karyamu untuk portofolio pribadi.
+                    Kamu telah menyelesaikan seluruh langkah proyek ini. Simpan
+                    hasil karyamu untuk portofolio pribadi.
                   </p>
                 </div>
               ) : (
@@ -583,7 +350,9 @@ function ProjectScreen() {
                     onClick={handleCompleteProject}
                     className="w-full mt-4 min-h-10 rounded-lg px-5 py-2 text-sm font-semibold text-white bg-linear-to-r from-[#C79D45] via-[#EAC75F] to-[#C79D45] shadow-sm transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isSaving ? "Menyimpan progress..." : "Selesaikan Proyek Mandiri"}
+                    {isSaving
+                      ? "Menyimpan progress..."
+                      : "Selesaikan Proyek Mandiri"}
                   </button>
 
                   {!allChecked && (

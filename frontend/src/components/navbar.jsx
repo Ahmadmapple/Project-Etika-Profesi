@@ -1,68 +1,21 @@
 import { Link, NavLink } from "react-router-dom";
-import { useState } from "react";
 
 import logoHorizontal from "../assets/Logo MaxSkills horizontal.png";
-
 import { ChevronDown, UserRound, LogOut } from "lucide-react";
+
 import { useAuthUser } from "../hooks/useAuthUser";
-import { supabase } from "../lib/supabase";
+import { useNavbar } from "../hooks/useNavbar";
+
+const NAV_ITEMS = [
+  { name: "Beranda", path: "/" },
+  { name: "Katalog Skill", path: "/katalog-skill" },
+  { name: "Tentang", path: "/tentang" },
+];
 
 function NavBar() {
   const { user, fullName, loading } = useAuthUser();
-
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  // Menu navigasi
-  const navItems = [
-    { name: "Beranda", path: "/" },
-    { name: "Katalog Skill", path: "/katalog-skill" },
-    { name: "Tentang", path: "/tentang" },
-  ];
-
-  // Proses Logout
-  const handleLogout = async () => {
-    if (loggingOut) return;
-
-    setLoggingOut(true);
-
-    let signedOut = false;
-
-    // Mendengarkan perubahan status autentikasi
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        signedOut = true;
-      }
-    });
-
-    try {
-      const { error } = await supabase.auth.signOut({
-        scope: "local",
-      });
-
-      if (error) {
-        if (signedOut) {
-          console.warn("Logout warning:", error);
-        } else {
-          throw error;
-        }
-      }
-    } catch (error) {
-      console.error("Logout error:", error);
-
-      if (!signedOut) {
-        alert("Terjadi kesalahan saat logout. Silakan coba lagi.");
-      }
-    } finally {
-      subscription.unsubscribe();
-
-      if (!signedOut) {
-        setLoggingOut(false);
-      }
-    }
-  };
+  const { isDropdownOpen, loggingOut, toggleDropdown, closeDropdown, handleLogout } =
+    useNavbar();
 
   return (
     <nav className="w-full bg-white flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-2 sm:grid sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,180px)] sm:gap-2 sm:h-16 sm:pt-0 sm:px-6 lg:px-11 font-sans font-semibold shadow-sm">
@@ -77,7 +30,7 @@ function NavBar() {
 
       {/* NAVIGATION MENU */}
       <ul className="order-3 sm:order-2 basis-full sm:basis-auto flex items-center justify-center gap-3 sm:gap-7 lg:gap-16 h-9 sm:h-full min-w-0 whitespace-nowrap text-xs sm:text-sm">
-        {navItems.map((item) => (
+        {NAV_ITEMS.map((item) => (
           <li key={item.name} className="h-full">
             <NavLink
               to={item.path}
@@ -108,12 +61,11 @@ function NavBar() {
           <>
             <button
               type="button"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              onClick={toggleDropdown}
               title={fullName}
               aria-expanded={isDropdownOpen}
               className="w-full min-w-0 flex items-center justify-end gap-1 px-1 sm:px-3 py-2 text-[#214F3C] text-xs sm:text-sm hover:bg-gray-50 rounded-md transition-colors duration-200 cursor-pointer"
             >
-              {/* Nama Pengguna */}
               <span className="min-w-0 truncate whitespace-nowrap">
                 {loggingOut ? "Keluar..." : fullName}
               </span>
@@ -129,21 +81,19 @@ function NavBar() {
             {/* DROPDOWN */}
             {isDropdownOpen && (
               <div className="absolute right-0 top-full mt-2 w-48 bg-white shadow-lg border border-gray-100 rounded-sm z-50 py-2">
-                {/* Profil */}
                 <Link
                   to="/profile"
-                  onClick={() => setIsDropdownOpen(false)}
+                  onClick={closeDropdown}
                   className="flex items-center gap-3 px-6 py-3 text-sm text-[#214F3C] hover:bg-gray-50 transition-colors"
                 >
                   <UserRound size={16} />
                   <span>Profil</span>
                 </Link>
 
-                {/* Keluar */}
                 <button
                   type="button"
                   onClick={() => {
-                    setIsDropdownOpen(false);
+                    closeDropdown();
                     handleLogout();
                   }}
                   disabled={loggingOut}
