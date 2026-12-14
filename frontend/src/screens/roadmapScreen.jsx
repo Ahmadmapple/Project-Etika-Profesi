@@ -164,7 +164,7 @@ function RoadmapScreen() {
               onClick={() => navigate("/katalog-skill")}
               className="inline-flex items-center gap-1 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-md bg-white hover:bg-[#F5F8F6] text-[#214F3C] border border-[#B7D0C2] shadow-sm text-[10px] sm:text-xs font-semibold transition cursor-pointer"
             >
-              <ArrowLeft size={12} className="sm:w-[15px] sm:h-[15px]" />
+              <ArrowLeft size={12} className="sm:w-3.75 sm:h-3.75" />
               <span>Kembali ke Katalog</span>
             </button>
           </div>
@@ -366,7 +366,7 @@ function RoadmapScreen() {
           {progressPercent === 100 && (
             <div className="mt-8 sm:mt-10 mx-auto max-w-xl rounded-xl border border-[#B7DCC4] bg-white p-4 sm:p-5 md:p-6 text-center shadow-sm">
               <div className="mx-auto flex h-9 w-9 sm:h-10 sm:w-10 md:h-12 md:w-12 items-center justify-center rounded-full bg-[#DDF5E5] text-[#237A46]">
-                <Star size={18} className="fill-current sm:w-5 sm:h-5 md:w-[23px] md:h-[23px]" />
+                <Star size={18} className="fill-current sm:w-5 sm:h-5 md:w-5.75 md:h-5.75" />
               </div>
 
               <h2 className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg font-bold text-[#214F3C]">

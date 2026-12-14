@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 
 import NavBar from "../components/navbar";
+import Footer from "../components/footer";
 import { useCatalogFilter } from "../hooks/useCatalogFilter";
 
 import skillExcel from "../assets/skillExcel.png";
@@ -53,7 +54,7 @@ function CatalogScreen() {
   const handleOpenSkill = (route) => navigate(route);
 
   return (
-    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
+    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923] flex flex-col">
       <NavBar />
 
       <main className="w-full mx-auto px-4 sm:px-6 md:px-10 py-4 sm:py-5 md:py-6 space-y-4 sm:space-y-5 md:space-y-6 pb-10 sm:pb-12">
@@ -165,6 +166,8 @@ function CatalogScreen() {
           )}
         </section>
       </main>
+
+      <Footer />
     </div>
   );
 }

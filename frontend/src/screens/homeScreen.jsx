@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import NavBar from "../components/navbar";
+import Footer from "../components/footer";
 import skillExcel from "../assets/skillExcel.png";
 import skillCapcut from "../assets/skillCapcut.png";
 import skillCanva from "../assets/skillCanva.png";
@@ -46,7 +47,7 @@ function HomeScreen() {
   const handleOpenSkill = (route) => navigate(route);
 
   return (
-    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923]">
+    <div className="w-full min-h-screen bg-linear-41 from-white to-gray-300 font-sans text-[#1E2923] flex flex-col">
       <NavBar />
 
       <main className="w-full mx-auto px-4 sm:px-6 md:px-10 lg:px-16 pt-4 sm:pt-5 pb-6 sm:pb-8 space-y-4 sm:space-y-5">
@@ -126,6 +127,8 @@ function HomeScreen() {
           </div>
         </section>
       </main>
+
+      <Footer />
     </div>
   );
 }
